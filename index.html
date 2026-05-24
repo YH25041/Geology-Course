@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地质灾害评估与虚拟仿真教学平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+            background-color: #ffffff; /* 强制纯白底色 */
+            color: #334155; /* slate-700 深灰色字体 */
+        }
+        /* 自定义滚动条以便于学术长文档阅读 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        /* 学术表格统一样式 */
+        .academic-table th {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            padding: 12px;
+            text-align: left;
+        }
+        .academic-table td {
+            border: 1px solid #cbd5e1;
+            padding: 12px;
+            color: #334155;
+            vertical-align: top;
+        }
+        .academic-table tr:hover {
+            background-color: #f1f5f9;
+        }
+        /* 强制直线箭头样式，杜绝弯曲箭头 */
+        .flow-arrow-down::after {
+            content: '↓';
+            display: block;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 20px;
+            margin: 4px 0;
+            font-weight: bold;
+        }
+        .flow-arrow-right::after {
+            content: '→';
+            display: inline-block;
+            color: #94a3b8;
+            font-size: 20px;
+            margin: 0 8px;
+            vertical-align: middle;
+            font-weight: bold;
+        }
+        /* 深度 Tab 底部去边框融合效果 */
+        .deep-tab-btn {
+            position: relative;
+            margin-bottom: -1px;
+        }
+        /* 原生进度条动画 */
+        .progress-bar-fill {
+            transition: width 1s ease-in-out;
+        }
+        .content-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        /* 美化高亮卡片背景微变 */
+        .academic-glow {
+            position: relative;
+            overflow: hidden;
+        }
+        .academic-glow::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- 顶部导航栏 (融入地壳科技的墨绿色调) -->
+    <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 sticky top-0 z-50 flex flex-col md:flex-row justify-between items-center gap-4 shadow-md text-white">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-emerald-950 border border-emerald-800 rounded-lg text-emerald-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-wide text-white">地质灾害评估与虚拟仿真教学平台</h1>
+                <p class="text-sm text-emerald-400 font-medium">防灾减灾科学与工程专业核心课程设计</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体内容区 -->
+    <div class="flex-1 flex flex-col lg:flex-row bg-white">
+        
+        <!-- ========================================== -->
+        <!-- 左侧菜单栏 (宏观框架导航)                      -->
+        <!-- ========================================== -->
+        <aside class="w-full lg:w-80 bg-slate-50 border-r border-slate-200 p-4 shrink-0 flex flex-col gap-2 z-10">
+            <div class="px-2 py-2 mb-2 border-b border-slate-200">
+                <span class="text-sm font-bold tracking-widest text-slate-500">教学实验模块</span>
+            </div>
+            
+            <button onclick="switchModule(1)" id="mod-btn-1" class="w-full text-left p-4 rounded-xl transition-all duration-200 flex items-start gap-3 bg-white border border-slate-300 text-slate-900 shadow-sm ring-2 ring-amber-500/20">
+                <div class="icon-container p-2 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 mt-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-base">典型地质灾害</div>
+                    <div class="text-sm text-amber-800 font-medium opacity-90 mt-1">崩塌、滑坡、泥石流成灾机理</div>
+                </div>
+            </button>
+
+            <button onclick="switchModule(2)" id="mod-btn-2" class="w-full text-left p-4 rounded-xl transition-all duration-200 flex items-start gap-3 border border-transparent hover:bg-white hover:border-slate-300 hover:shadow-sm text-slate-600 hover:text-slate-900">
+                <div class="icon-container p-2 bg-transparent rounded-lg mt-0.5 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" /></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-base">评估数据与预处理</div>
+                    <div class="text-sm opacity-80 mt-1">数据获取、处理及斜坡单元划分</div>
+                </div>
+            </button>
+
+            <button onclick="switchModule(3)" id="mod-btn-3" class="w-full text-left p-4 rounded-xl transition-all duration-200 flex items-start gap-3 border border-transparent hover:bg-white hover:border-slate-300 hover:shadow-sm text-slate-600 hover:text-slate-900">
+                <div class="icon-container p-2 bg-transparent rounded-lg mt-0.5 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-base">研究区地质概况</div>
+                    <div class="text-sm opacity-80 mt-1">调兵山市地理、地貌与灾害发育特征</div>
+                </div>
+            </button>
+
+            <button onclick="switchModule(4)" id="mod-btn-4" class="w-full text-left p-4 rounded-xl transition-all duration-200 flex items-start gap-3 border border-transparent hover:bg-white hover:border-slate-300 hover:shadow-sm text-slate-600 hover:text-slate-900">
+                <div class="icon-container p-2 bg-transparent rounded-lg mt-0.5 text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-base">地质灾害评估流程</div>
+                    <div class="text-sm opacity-80 mt-1">易发性、危险性、易损性、风险性评价</div>
+                </div>
+            </button>
+        </aside>
+
+        <!-- 右侧内容展示区 -->
+        <main class="flex-1 p-6 lg:p-10 overflow-y-auto">
+
+            <!-- ====================================================================== -->
+            <!-- 模块一：典型地质灾害                                               -->
+            <!-- ====================================================================== -->
+            <section id="module-container-1" class="space-y-8 max-w-6xl mx-auto animate-fade-in">
+                <div class="border-b border-slate-300 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-slate-900">典型地质灾害成灾机理与发育特征</h2>
+                    <p class="text-slate-600 mt-2 text-base">崩塌、滑坡、泥石流是我国分布范围最广、发生频率最高、造成人员伤亡与财产损失最严重的三类地质灾害。本模块旨在拆解其定义分类、成灾控制条件与失稳破坏机理。</p>
+                </div>
+
+                <!-- 内部导航卡片 (Level 2) -->
+                <div class="flex gap-2 p-1.5 bg-slate-50 rounded-xl border border-slate-200 w-max mb-6">
+                    <button onclick="switchHazard('landslide')" id="btn-hazard-landslide" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg bg-white border border-slate-300 text-amber-700 transition-all shadow-sm ring-1 ring-amber-500/10">
+                        滑坡灾害
+                    </button>
+                    <button onclick="switchHazard('collapse')" id="btn-hazard-collapse" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all">
+                        崩塌灾害
+                    </button>
+                    <button onclick="switchHazard('debris')" id="btn-hazard-debris" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all">
+                        泥石流灾害
+                    </button>
+                </div>
+
+                <!-- 1. 滑坡内容容器 -->
+                <div id="hazard-landslide" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+                    
+                    <!-- 深度导航卡片 (Level 3) -->
+                    <div class="flex border-b border-slate-200 bg-amber-50/50 pt-2 px-4 gap-4">
+                        <button onclick="switchDeepTab('landslide', 'def')" id="deep-tab-landslide-def" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-amber-900 border-amber-600 bg-white transition-all rounded-t-lg">滑坡灾害定义与要素</button>
+                        <button onclick="switchDeepTab('landslide', 'class')" id="deep-tab-landslide-class" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">滑坡规范分类体系</button>
+                        <button onclick="switchDeepTab('landslide', 'mech')" id="deep-tab-landslide-mech" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">滑坡失稳机理</button>
+                    </div>
+
+                    <div class="p-8">
+                        <!-- 滑坡：定义与要素 -->
+                        <div id="deep-pane-landslide-def" class="deep-pane space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-amber-500 pl-3">滑坡灾害定义与要素</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                滑坡是指斜坡的一部分，沿着斜坡内的一个或数个面在重力的作用下产生剪切破坏的移动。
+                            </p>
+                            
+                            <!-- 图片容器限制最大宽度并居中 -->
+                            <div class="bg-slate-50 p-4 border border-slate-200 rounded-xl shadow-inner max-w-3xl mx-auto flex flex-col items-center">
+                                <img src="images/landslide-elements.png" alt="滑坡各要素立体剖面图" class="content-img max-h-96 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/800x500/f8fafc/64748b?text=滑坡各要素立体剖面图';">
+                                <p class="text-xs text-slate-500 mt-2 font-medium">滑坡各要素立体剖面图</p>
+                            </div>
+
+                            <h4 class="font-bold text-slate-800 mt-6 mb-3">滑坡要素定义</h4>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                <table class="w-full academic-table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th width="20%" class="bg-amber-50/50 border-amber-200 text-amber-900">要素名称</th>
+                                            <th class="bg-amber-50/50 border-amber-200 text-amber-900">定义</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="font-semibold text-slate-900">滑坡体</td><td>沿滑动面整体向下滑动的岩土体</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡周界</td><td>滑坡体与周围稳定坡体的分界线，多呈圈椅状或不规则弧形</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡后壁</td><td>滑坡后缘滑动后形成的陡直崖壁</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑动面</td><td>滑坡体与滑床之间的滑动接触面</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡床</td><td>滑动面下方保持稳定的岩 (土) 体</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡剪出口</td><td>滑坡体前缘滑出地表的位置</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡台阶</td><td>滑坡体上形成的阶梯状平台地形</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡舌</td><td>滑坡体前缘突出的舌状堆积部分</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡后缘</td><td>滑坡体最上端的边界部位</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">拉张裂缝</td><td>滑坡后缘受拉产生的张开裂缝，呈弧形平行于滑坡后壁分布</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡裂缝</td><td>滑坡体上各类变形裂缝的总称，反映滑坡不同部位的受力状态</td></tr>
+                                        <tr><td class="font-semibold text-slate-900">滑坡侧壁</td><td>滑坡体两侧形成的滑动陡壁</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 滑坡：规范分类 -->
+                        <div id="deep-pane-landslide-class" class="deep-pane hidden space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-amber-500 pl-3">滑坡规范分类体系</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                滑坡是我国山区最常见、分布最广泛地质灾害类型。现行《滑坡防治工程勘查规范》（GB/T 32864-2016）从滑体厚度、滑动形式、发生原因等方面建立完整滑坡分类体系。
+                            </p>
+                            
+                            <h4 class="font-bold text-slate-800 mt-6 mb-3">滑坡不同因素分类</h4>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                <table class="w-full academic-table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th width="15%" class="bg-amber-50/50 border-amber-200 text-amber-900">有关因素</th>
+                                            <th width="15%" class="bg-amber-50/50 border-amber-200 text-amber-900">名称类别</th>
+                                            <th class="bg-amber-50/50 border-amber-200 text-amber-900">特征说明</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td rowspan="4" class="font-semibold bg-slate-50">滑体厚度</td>
+                                            <td class="font-medium text-amber-800 bg-amber-50/20">浅层滑坡</td>
+                                            <td>滑坡体厚度在 10m 以内</td>
+                                        </tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">中层滑坡</td><td>滑坡体厚度在 10m~25m 之间</td></tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">深层滑坡</td><td>滑坡体厚度在 25m~50m 之间</td></tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">超深层滑坡</td><td>滑坡体厚度超过 50m</td></tr>
+                                        <tr>
+                                            <td rowspan="2" class="font-semibold bg-slate-50">滑动形式</td>
+                                            <td class="font-medium text-amber-800 bg-amber-50/20">推移式滑坡</td>
+                                            <td>上部岩（土）层滑动，挤压下部产生变形，滑动速度较快，滑体表面波状起伏，多见于有堆积物分布的斜坡地段</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-medium text-amber-800 bg-amber-50/20">牵引式滑坡</td>
+                                            <td>下部先滑，使上部失去支撑而变形滑动。一般速度较慢，多具上小下大的塔式外貌，横向张性裂隙发育，表面多呈阶梯状或陡坎状</td>
+                                        </tr>
+                                        <tr>
+                                            <td rowspan="2" class="font-semibold bg-slate-50">发生原因</td>
+                                            <td class="font-medium text-amber-800 bg-amber-50/20">工程滑坡</td>
+                                            <td>由于切脚或加载等人类工程活动引起的滑坡</td>
+                                        </tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">自然滑坡</td><td>由于自然地质作用产生的滑坡</td></tr>
+                                        <tr>
+                                            <td rowspan="2" class="font-semibold bg-slate-50">现今活动程度</td>
+                                            <td class="font-medium text-amber-800 bg-amber-50/20">活动滑坡</td>
+                                            <td>发生后仍继续活动的滑坡，或暂时停止活动，但在近年内活动过的滑坡</td>
+                                        </tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">不活动滑坡</td><td>发生后已停止发展</td></tr>
+                                        <tr>
+                                            <td rowspan="3" class="font-semibold bg-slate-50">发生年代</td>
+                                            <td class="font-medium text-amber-800 bg-amber-50/20">新滑坡</td>
+                                            <td>现今正在发生滑动的滑坡</td>
+                                        </tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">老滑坡</td><td>全新世以来发生滑动，现今整体稳定的滑坡</td></tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">古滑坡</td><td>全新世以前发生滑动的滑坡，现今整体稳定的滑坡</td></tr>
+                                        <tr>
+                                            <td rowspan="5" class="font-semibold bg-slate-50">滑体体积 V/m³</td>
+                                            <td class="font-medium text-amber-800 bg-amber-50/20">小型滑坡</td>
+                                            <td>V＜10×10⁴</td>
+                                        </tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">中型滑坡</td><td>10×10⁴≤V＜100×10⁴</td></tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">大型滑坡</td><td>100×10⁴≤V＜1000×10⁴</td></tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">特大型滑坡</td><td>1000×10⁴≤V＜10000×10⁴</td></tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">巨型滑坡</td><td>V≥10000×10⁴</td></tr>
+                                        <tr>
+                                            <td rowspan="3" class="font-semibold bg-slate-50">岩土体和结构</td>
+                                            <td class="font-medium text-amber-800 bg-amber-50/20">岩质滑坡</td>
+                                            <td>岩质滑坡由岩体构成，受地质构造和结构面控制</td>
+                                        </tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">土质滑坡</td><td>由自然或人工形成各类松散堆积物构成</td></tr>
+                                        <tr><td class="font-medium text-amber-800 bg-amber-50/20">变形体</td><td>尚未形成完整滑动边界与贯通滑面的潜在滑坡体</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 滑坡：失稳机理 -->
+                        <div id="deep-pane-landslide-mech" class="deep-pane hidden space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-amber-500 pl-3">滑坡失稳机理：内在控制与外在诱发</h3>
+                            <p class="text-slate-700 leading-relaxed">滑坡失稳由内在控制因素与外在诱发因素共同控制：内在控制因素决定斜坡孕灾敏感性是滑坡发生基础；外在诱发因素是滑坡失稳触发条件决定滑坡发生时间与概率。</p>
+                            
+                            <!-- 优化配色：内在控制（大地绿系）与外在诱发（警告橙系） -->
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 mt-6">
+                                <h4 class="text-center font-bold text-slate-800 mb-6 text-lg tracking-wider">滑坡失稳因素理论框架</h4>
+                                <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                                    <!-- 左侧：内在控制因素 -->
+                                    <div class="border border-emerald-200 bg-emerald-50/20 rounded-lg p-5 shadow-sm">
+                                        <div class="bg-emerald-600 border border-emerald-500 text-white text-center py-2 rounded-md font-bold mb-6 shadow-sm">滑坡失稳内在控制因素 (孕灾敏感性)</div>
+                                        <div class="space-y-4">
+                                            <div class="flex items-start">
+                                                <div class="bg-emerald-100/50 border border-emerald-200 p-3 rounded-md w-1/3 text-center text-sm font-bold text-emerald-800 shrink-0">地形地貌条件</div>
+                                                <div class="flex-1 ml-4 border-l-2 border-emerald-300 pl-4 space-y-2">
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">坡度：改变坡体内部下滑剪应力与抗滑阻力平衡关系</div>
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">坡高：坡高大，临空面发育，滑坡可能性与破坏规模大</div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="flex items-start">
+                                                <div class="bg-emerald-100/50 border border-emerald-200 p-3 rounded-md w-1/3 text-center text-sm font-bold text-emerald-800 shrink-0">地层岩性条件</div>
+                                                <div class="flex-1 ml-4 border-l-2 border-emerald-300 pl-4 space-y-2">
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">地位：滑坡发生的物质基础</div>
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">典型易滑地层：软弱岩层、软硬互层状岩体</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-start">
+                                                <div class="bg-emerald-100/50 border border-emerald-200 p-3 rounded-md w-1/3 text-center text-sm font-bold text-emerald-800 shrink-0">地质构造条件</div>
+                                                <div class="flex-1 ml-4 border-l-2 border-emerald-300 pl-4 space-y-2">
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">类型：断层、褶皱、节理裂隙</div>
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">破坏岩体完整性，为地下水入渗与运移提供通道</div>
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">结构面产状与斜坡坡面组合关系控制滑动面空间形态</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 右侧：外在诱发因素 -->
+                                    <div class="border border-amber-200 bg-amber-50/20 rounded-lg p-5 shadow-sm">
+                                        <div class="bg-amber-600 border border-amber-500 text-white text-center py-2 rounded-md font-bold mb-6 shadow-sm">滑坡失稳外在诱发因素 (触发条件)</div>
+                                        <div class="space-y-4">
+                                            <div class="flex items-start">
+                                                <div class="bg-amber-100/50 border border-amber-200 p-3 rounded-md w-1/3 text-center text-sm font-bold text-amber-800 shrink-0">降雨 (最主要)</div>
+                                                <div class="flex-1 ml-4 border-l-2 border-amber-300 pl-4 space-y-2">
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">增加坡体自重应力</div>
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">降低滑动面抗剪强度、软化软弱夹层</div>
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">产生孔隙水压力 (静水/动水)</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-start">
+                                                <div class="bg-amber-100/50 border border-amber-200 p-3 rounded-md w-1/3 text-center text-sm font-bold text-amber-800 shrink-0">人类工程活动</div>
+                                                <div class="flex-1 ml-4 border-l-2 border-amber-300 pl-4 space-y-2">
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">主要活动：切坡建房、公路铁路、矿山开采、水库蓄水</div>
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">人工切坡：形成高陡临空面，打破斜坡原有应力平衡</div>
+                                                    <div class="bg-white border border-slate-200 p-2 rounded text-xs text-slate-700">采矿与蓄水：改变坡体地质结构与水文地质条件</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-start">
+                                                <div class="bg-amber-100/50 border border-amber-200 p-3 rounded-md w-1/3 text-center text-sm font-bold text-amber-800 shrink-0">特定区域诱发</div>
+                                                <div class="flex-1 ml-4 border-l-2 border-amber-300 pl-4 flex flex-col sm:flex-row items-center gap-2">
+                                                    <div class="bg-rose-50 border border-rose-100 text-rose-800 p-2 rounded text-xs flex-1 w-full text-center font-semibold">地震</div>
+                                                    <div class="bg-sky-50 border border-sky-100 text-sky-800 p-2 rounded text-xs flex-1 w-full text-center font-semibold">库水位波动</div>
+                                                    <div class="bg-blue-50 border border-blue-100 text-blue-800 p-2 rounded text-xs flex-1 w-full text-center font-semibold">冻融循环</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 崩塌内容容器 (警告红褐色系) -->
+                <div id="hazard-collapse" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+                    
+                    <div class="flex border-b border-slate-200 bg-rose-50/50 pt-2 px-4 gap-4">
+                        <button onclick="switchDeepTab('collapse', 'def')" id="deep-tab-collapse-def" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-rose-900 border-rose-600 bg-white transition-all rounded-t-lg">崩塌灾害定义与分类</button>
+                        <button onclick="switchDeepTab('collapse', 'flow')" id="deep-tab-collapse-flow" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">崩塌演化流程</button>
+                    </div>
+
+                    <div class="p-8">
+                        <!-- 崩塌：定义与分类 -->
+                        <div id="deep-pane-collapse-def" class="deep-pane space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-rose-500 pl-3">崩塌灾害定义与规范分类</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                崩塌指的是斜坡的一部分主要在重力作用下突然倾倒，跌落。崩塌与滑坡同属斜坡失稳灾害却具有截然不同成灾机理与运动特征。崩塌特征是岩土体以垂直位移为主、水平位移远小于垂直位移、失稳过程具有极强突发性。
+                            </p>
+
+                            <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mt-6">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 mb-3">崩塌不同因素分类</h4>
+                                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                        <table class="w-full academic-table text-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th width="25%" class="bg-rose-50/50 border-rose-200 text-rose-950">有关因素</th>
+                                                    <th width="30%" class="bg-rose-50/50 border-rose-200 text-rose-950">名称类别</th>
+                                                    <th class="bg-rose-50/50 border-rose-200 text-rose-950">特征说明</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td rowspan="3" class="font-semibold bg-slate-50">破坏模式</td>
+                                                    <td class="font-semibold text-rose-800 bg-rose-50/10">滑移式崩塌</td>
+                                                    <td>多为软硬相间的岩层、黄土、黏土、坚硬岩层下伏软弱岩层</td>
+                                                </tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">倾倒式崩塌</td><td>多为黄土、直立或陡倾坡内的岩层</td></tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">坠落式崩塌</td><td>多见于软硬相间的岩层</td></tr>
+                                                <tr>
+                                                    <td rowspan="2" class="font-semibold bg-slate-50">岩性</td>
+                                                    <td class="font-semibold text-rose-800 bg-rose-50/10">岩质崩塌</td>
+                                                    <td>发生于硬脆性岩体或软硬互层岩体</td>
+                                                </tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">土质崩塌</td><td>发生于黄土、黏土等松散土体</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-bold text-slate-800 mb-3">危岩体分类</h4>
+                                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                        <table class="w-full academic-table text-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th width="25%" class="bg-rose-50/50 border-rose-200 text-rose-950">有关因素</th>
+                                                    <th width="30%" class="bg-rose-50/50 border-rose-200 text-rose-950">名称类别</th>
+                                                    <th class="bg-rose-50/50 border-rose-200 text-rose-950">特征说明</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td rowspan="4" class="font-semibold bg-slate-50">危岩体体积 V/m³</td>
+                                                    <td class="font-semibold text-rose-800 bg-rose-50/10">小型危岩</td>
+                                                    <td>V < 1000</td>
+                                                </tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">中型危岩</td><td>1000 ≤ V < 10000</td></tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">大型危岩</td><td>10000 ≤ V < 100000</td></tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">特大型危岩</td><td>V ≥ 100000</td></tr>
+                                                <tr>
+                                                    <td rowspan="4" class="font-semibold bg-slate-50">危岩相对崖底高度 H/m</td>
+                                                    <td class="font-semibold text-rose-800 bg-rose-50/10">低位危岩</td>
+                                                    <td>H < 15</td>
+                                                </tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">中位危岩</td><td>15 ≤ H ≤ 50</td></tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">高位危岩</td><td>50 < H ≤ 100</td></tr>
+                                                <tr><td class="font-semibold text-rose-800 bg-rose-50/10">特高位危岩</td><td>H > 100</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 崩塌：演化流程 -->
+                        <div id="deep-pane-collapse-flow" class="deep-pane hidden space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-rose-500 pl-3">崩塌演化物理流程</h3>
+                            
+                            <!-- 崩塌演化流程原生框图 -->
+                            <div class="bg-slate-50 p-8 rounded-xl border border-slate-200 flex flex-col items-center mt-6">
+                                <!-- 第一层：成因与危岩体形成 -->
+                                <div class="flex flex-col xl:flex-row w-full justify-between items-center gap-6">
+                                    <div class="flex flex-col space-y-4 w-full xl:w-1/3">
+                                        <div class="bg-emerald-600 text-white text-center py-2 font-bold rounded shadow-sm border border-emerald-500">内在控制因素</div>
+                                        <div class="bg-white p-3 border border-emerald-100 rounded text-xs text-slate-700 shadow-sm text-center">
+                                            <span class="bg-emerald-50 text-emerald-800 px-1 rounded block mb-1 w-max mx-auto border border-emerald-200 font-semibold">地形地貌</span>
+                                            高陡临空面（坡度>45°，多直立陡崖）
+                                        </div>
+                                        <div class="bg-white p-3 border border-emerald-100 rounded text-xs text-slate-700 shadow-sm text-center">
+                                            <span class="bg-emerald-50 text-emerald-800 px-1 rounded block mb-1 w-max mx-auto border border-emerald-200 font-semibold">地层岩性与岩体结构</span>
+                                            硬脆性岩体→独立危岩体<br>软硬互层岩体→悬空危岩体
+                                        </div>
+                                        <div class="bg-white p-3 border border-emerald-100 rounded text-xs text-slate-700 shadow-sm text-center">
+                                            <span class="bg-emerald-50 text-emerald-800 px-1 rounded block mb-1 w-max mx-auto border border-emerald-200 font-semibold">地质构造</span>
+                                            节理裂隙、断层、卸荷带
+                                        </div>
+                                    </div>
+
+                                    <div class="flow-arrow-right hidden xl:block text-rose-400"></div>
+
+                                    <div class="flex flex-col items-center w-full xl:w-1/3">
+                                        <div class="bg-rose-50 border-2 border-rose-500 text-rose-900 rounded-full w-32 h-32 flex flex-col items-center justify-center font-bold shadow-md text-base z-10 relative">
+                                            <span>潜在</span>
+                                            <span>危岩体</span>
+                                        </div>
+                                        <div class="flow-arrow-down my-2 text-rose-400"></div>
+                                        <div class="bg-rose-600 border border-rose-700 text-white px-6 py-3 rounded text-sm font-bold shadow-sm text-center">
+                                            危岩体稳定性劣化
+                                        </div>
+                                    </div>
+
+                                    <div class="flow-arrow-right hidden xl:block text-amber-400" style="transform: scaleX(-1);"></div>
+
+                                    <div class="flex flex-col space-y-4 w-full xl:w-1/3">
+                                        <div class="bg-amber-600 text-white text-center py-2 font-bold rounded shadow-sm border border-amber-500">外在诱发因素</div>
+                                        <div class="bg-white p-3 border border-amber-100 rounded text-xs text-slate-700 shadow-sm text-center">
+                                            <span class="bg-amber-50 text-amber-800 px-1 rounded block mb-1 w-max mx-auto border border-amber-200 font-semibold">降雨</span>
+                                            软化充填物+降低抗剪强度+裂隙静水压力
+                                        </div>
+                                        <div class="bg-white p-3 border border-amber-100 rounded text-xs text-slate-700 shadow-sm text-center">
+                                            <span class="bg-amber-50 text-amber-800 px-1 rounded block mb-1 w-max mx-auto border border-amber-200 font-semibold">冻融循环</span>
+                                            裂隙水冻融胀缩→撑裂岩体→裂隙扩展
+                                        </div>
+                                        <div class="bg-white p-3 border border-amber-100 rounded text-xs text-slate-700 shadow-sm text-center">
+                                            <span class="bg-amber-50 text-amber-800 px-1 rounded block mb-1 w-max mx-auto border border-amber-200 font-semibold">地震/人工爆破</span>
+                                            瞬间振动→大幅降低结构面强度
+                                        </div>
+                                        <div class="bg-white p-3 border border-amber-100 rounded text-xs text-slate-700 shadow-sm text-center">
+                                            <span class="bg-amber-50 text-amber-800 px-1 rounded block mb-1 w-max mx-auto border border-amber-200 font-semibold">人类工程活动</span>
+                                            人工切坡/开挖直接形成高陡临空面
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 第二层：变形破坏与成灾 -->
+                                <div class="w-full mt-6">
+                                    <div class="flex flex-col items-center">
+                                        <div class="h-10 border-l-2 border-slate-300 border-dashed"></div>
+                                    </div>
+                                    <div class="flex flex-col xl:flex-row gap-6 mt-4 justify-center items-center">
+                                        <div class="bg-white border-2 border-rose-300 p-4 rounded-md text-rose-900 text-sm font-bold text-center w-64 shadow-sm">
+                                            结构面强度持续降低<br>↓<br>变形累积→临界稳定
+                                        </div>
+                                        <div class="flow-arrow-right hidden xl:block text-slate-400"></div>
+                                        <div class="flex flex-col gap-2">
+                                            <div class="bg-rose-50 border border-rose-200 p-2 text-center text-sm font-bold text-rose-800 shadow-sm w-36 rounded mb-2">危岩体变形</div>
+                                            <div class="bg-white border border-slate-200 p-2 text-center text-xs text-slate-700 shadow-sm w-36 rounded">垂直脱落</div>
+                                            <div class="bg-white border border-slate-200 p-2 text-center text-xs text-slate-700 shadow-sm w-36 rounded">绕支点转动</div>
+                                            <div class="bg-white border border-slate-200 p-2 text-center text-xs text-slate-700 shadow-sm w-36 rounded">沿陡倾面下滑</div>
+                                        </div>
+                                        <div class="flow-arrow-right hidden xl:block text-slate-400"></div>
+                                        <div class="bg-white border-2 border-rose-800 text-rose-900 p-5 rounded-lg font-bold text-lg text-center shadow-md">
+                                            崩塌成灾效应
+                                            <div class="mt-4 flex flex-col sm:flex-row gap-3 text-xs font-normal text-left">
+                                                <div class="bg-rose-50/50 border border-rose-200 p-3 rounded w-36">
+                                                    <span class="bg-rose-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold">直接伤害</span><br>
+                                                    <ul class="list-disc pl-3 mt-1.5 space-y-1 text-slate-600">
+                                                        <li>人员伤亡</li>
+                                                        <li>建筑物损毁</li>
+                                                        <li>道路阻断</li>
+                                                    </ul>
+                                                </div>
+                                                <div class="bg-slate-100 border border-slate-200 p-3 rounded w-36">
+                                                    <span class="bg-slate-700 text-white px-1.5 py-0.5 rounded text-[10px] font-bold">间接伤害</span><br>
+                                                    <ul class="list-disc pl-3 mt-1.5 space-y-1 text-slate-600">
+                                                        <li>碎屑流</li>
+                                                        <li>堰塞湖</li>
+                                                        <li>诱发滑坡</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 泥石流内容容器 (水土混合深青色系) -->
+                <div id="hazard-debris" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+                    
+                    <div class="flex border-b border-slate-200 bg-teal-50/50 pt-2 px-4 gap-4">
+                        <button onclick="switchDeepTab('debris', 'def')" id="deep-tab-debris-def" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-teal-900 border-teal-600 bg-white transition-all rounded-t-lg">泥石流灾害定义与分类</button>
+                        <button onclick="switchDeepTab('debris', 'mech')" id="deep-tab-debris-mech" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">泥石流形成条件机制</button>
+                    </div>
+
+                    <div class="p-8">
+                        <!-- 泥石流：定义与分类 -->
+                        <div id="deep-pane-debris-def" class="deep-pane space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-teal-500 pl-3">泥石流灾害定义与规范分类</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                泥石流是介于挟沙水流和滑坡之间的山区土(碎石)、水、气的混合流。泥石流兼具流体流动性与固体物质冲击力，具有暴发突然、运动速度快、流量大、破坏力强等特征。
+                            </p>
+                            
+                            <h4 class="font-bold text-slate-800 mt-6 mb-3">泥石流不同因素分类</h4>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                <table class="w-full academic-table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th width="15%" class="bg-teal-50/50 border-teal-200 text-teal-950">有关因素</th>
+                                            <th width="20%" class="bg-teal-50/50 border-teal-200 text-teal-950">名称类型</th>
+                                            <th class="bg-teal-50/50 border-teal-200 text-teal-950">特征描述</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td rowspan="3" class="font-semibold bg-slate-50">水源</td>
+                                            <td class="font-semibold text-teal-800 bg-teal-50/10">暴雨型泥石流</td>
+                                            <td>一般在充分的前期降雨和当场暴雨的激发作用下形成，激发雨量和雨强因不同沟谷而异</td>
+                                        </tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">冰川型泥石流</td><td>冰雪融水冲蚀沟床，侵蚀岸坡而引发泥石流。有时也有降雨的共同作用</td></tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">溃决型泥石流</td><td>由于各种拦水堤坝溃决和滑坡（崩塌）堰塞体、终碛堤溃决，造成突发性高强度洪水冲蚀而引发泥石流</td></tr>
+                                        <tr>
+                                            <td rowspan="5" class="font-semibold bg-slate-50">物源</td>
+                                            <td class="font-semibold text-teal-800 bg-teal-50/10">坡面侵蚀型泥石流</td>
+                                            <td>坡面侵蚀和冲沟侵蚀提供泥石流形成的主要物源</td>
+                                        </tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">崩滑型泥石流</td><td>固体物质主要由滑坡崩塌等堆积物提供</td></tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">沟床冲刷型泥石流</td><td>固体物质主要由沟床堆积物受冲刷提供</td></tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">冰碛型泥石流</td><td>形成泥石流的固体物质主要是冰碛物</td></tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">弃渣型泥石流</td><td>形成泥石流的松散固体物质主要由开渠、筑路、矿山开挖等人类工程活动形成的弃渣提供</td></tr>
+                                        <tr>
+                                            <td rowspan="2" class="font-semibold bg-slate-50">集水区特征</td>
+                                            <td class="font-semibold text-teal-800 bg-teal-50/10">坡面型泥石流</td>
+                                            <td>无恒定地域与明显沟槽，仅在 30° 以上斜面活动，由坡面浅层岩土体失稳引发，规模小、无重复性、防范难度高。</td>
+                                        </tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">沟谷型泥石流</td><td>以完整流域为周界，形成、流通、堆积区清晰呈哑铃形，以沟槽为中心由洪水与泥沙汇流形成，规模大、活动有规律性、可防范。</td></tr>
+                                        <tr>
+                                            <td rowspan="4" class="font-semibold bg-slate-50">爆发频率</td>
+                                            <td class="font-semibold text-teal-800 bg-teal-50/10">极低频泥石流</td>
+                                            <td>&lt;1 次/100 年</td>
+                                        </tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">低频泥石流</td><td>1 次/100 年～&lt;1 次/20 年</td></tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">中频泥石流</td><td>1 次/20 年～&lt;1 次/年</td></tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">高频泥石流</td><td>≥1 次/年</td></tr>
+                                        <tr>
+                                            <td rowspan="3" class="font-semibold bg-slate-50">物质组成</td>
+                                            <td class="font-semibold text-teal-800 bg-teal-50/10">泥流型</td>
+                                            <td>粉沙、黏粒为主，粒度均匀，98% 的颗粒粒径小于 2.0 mm</td>
+                                        </tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">泥石型</td><td>可含黏粒、粉粒、砂粒、砾石、卵石、漂石各级粒度，很不均匀</td></tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">水石（沙）型</td><td>粉沙、黏粒含量极少，多为粒径大于 2.0 mm 的颗粒，粒度很不均匀（水沙流较均匀）</td></tr>
+                                        <tr>
+                                            <td rowspan="2" class="font-semibold bg-slate-50">流体性质</td>
+                                            <td class="font-semibold text-teal-800 bg-teal-50/10">黏性泥石流</td>
+                                            <td>呈层流状，固液两相整体运动，浆体浓稠承浮力强，阵性和直进性显著，弯道爬高明显且沿程渗漏少。</td>
+                                        </tr>
+                                        <tr><td class="font-semibold text-teal-800 bg-teal-50/10">稀性泥石流</td><td>呈紊流状，固液两相不等速运动，石块流速慢于浆体，阵性不明显，存在股流和散流现象且水与浆体沿程易渗漏。</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 泥石流：形成机制 -->
+                        <div id="deep-pane-debris-mech" class="deep-pane hidden space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-teal-500 pl-3">泥石流形成条件机制</h3>
+                            
+                            <!-- 泥石流形成条件原生框图 -->
+                            <div class="bg-slate-50 p-8 rounded-xl border border-slate-200 mt-6">
+                                <div class="text-teal-900 font-bold mb-4 ml-2 border-b border-teal-200 pb-2">泥石流爆发三大必要条件</div>
+                                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                                    
+                                    <!-- 左侧三大条件 -->
+                                    <div class="flex flex-col gap-4 w-full md:w-5/12 relative">
+                                        <div class="bg-white border-l-4 border-amber-500 p-4 rounded-lg shadow-sm">
+                                            <h4 class="font-bold text-amber-900 mb-2 border-b border-slate-100 pb-1">1. 充足松散固体物源</h4>
+                                            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+                                                <li>滑坡崩塌堆积</li>
+                                                <li>坡面残坡积</li>
+                                                <li>沟道冲洪积</li>
+                                                <li>工程弃渣</li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-white border-l-4 border-emerald-500 p-4 rounded-lg shadow-sm">
+                                            <h4 class="font-bold text-emerald-900 mb-2 border-b border-slate-100 pb-1">2. 适宜地形地貌</h4>
+                                            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+                                                <li>形成区：汇水汇物</li>
+                                                <li>流通区：加速通道</li>
+                                                <li>堆积区：成灾区域</li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-white border-l-4 border-sky-500 p-4 rounded-lg shadow-sm">
+                                            <h4 class="font-bold text-sky-900 mb-2 border-b border-slate-100 pb-1">3. 充足水源</h4>
+                                            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+                                                <li>暴雨</li>
+                                                <li>冰雪融水</li>
+                                                <li>溃决水</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="flow-arrow-right hidden md:block text-teal-400 text-3xl font-bold"></div>
+
+                                    <!-- 中间：泥石流形成 -->
+                                    <div class="bg-teal-600 border-2 border-teal-500 text-white p-6 rounded-lg shadow-md w-full md:w-3/12 text-center font-bold text-lg">
+                                        泥石流形成与成灾
+                                    </div>
+
+                                    <div class="flow-arrow-right hidden md:block text-teal-400 text-3xl font-bold"></div>
+
+                                    <!-- 右侧：灾害表现 -->
+                                    <div class="bg-rose-50 border border-rose-200 p-6 rounded-lg shadow-md w-full md:w-3/12 text-center text-rose-900">
+                                        <h4 class="font-bold mb-2 text-rose-950">灾害表现：</h4>
+                                        <div class="text-sm font-semibold">淤埋、冲击、阻断河道</div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================== -->
+            <!-- 模块二：评估数据与预处理                                                    -->
+            <!-- ====================================================================== -->
+            <section id="module-container-2" class="hidden space-y-8 max-w-6xl mx-auto animate-fade-in">
+                <div class="border-b border-slate-300 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-slate-900">评估数据与预处理</h2>
+                    <p class="text-slate-600 mt-2 text-base">地质灾害评估是一项数据密集型工作。实现对复杂孕灾环境的精准刻画，评估工作需融合地形、地质、水文、气象、人类社会经济等多维度空间数据，并对原始数据进行标准化的预处理与斜坡单元提取。</p>
+                </div>
+
+                <!-- 内部导航卡片 (Level 2) -->
+                <div class="flex gap-2 p-1.5 bg-slate-50 rounded-xl border border-slate-200 w-max mb-6">
+                    <button onclick="switchMod2Tab('data')" id="btn-mod2-data" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg bg-white border border-slate-300 text-sky-700 transition-all shadow-sm ring-1 ring-sky-500/10">
+                        评估所需数据
+                    </button>
+                    <button onclick="switchMod2Tab('preprocess')" id="btn-mod2-preprocess" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all">
+                        数据预处理
+                    </button>
+                    <button onclick="switchMod2Tab('slope')" id="btn-mod2-slope" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all">
+                        划分斜坡单元
+                    </button>
+                </div>
+
+                <!-- 1. 评估所需数据 -->
+                <div id="mod2-data" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+                    
+                    <div class="flex border-b border-slate-200 bg-sky-50/50 pt-2 px-4 gap-4">
+                        <button onclick="switchDeepMod2('data', 'map')" id="deep-tab-mod2-data-map" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-sky-900 border-sky-600 bg-white transition-all rounded-t-lg">基础数据体系</button>
+                        <button onclick="switchDeepMod2('data', 'source')" id="deep-tab-mod2-data-source" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">数据下载渠道</button>
+                    </div>
+
+                    <div class="p-8">
+                        <!-- 数据：思维导图优化版 -->
+                        <div id="deep-pane-mod2-data-map" class="deep-pane-mod2 space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-sky-500 pl-3">地质灾害评估所需数据体系</h3>
+                            <p class="text-slate-700 leading-relaxed mb-6">
+                                开展易发性、危险性、易损性、风险性评价分别需要准备不同的基础地理与社会经济数据。基础数据的完备性直接决定了评估结果的科学价值。
+                            </p>
+                            
+                            <!-- 炫彩极简思维导图 -->
+                            <div class="flex flex-col lg:flex-row items-center lg:items-stretch gap-6 w-full mt-8">
+                                <!-- 根节点 -->
+                                <div class="flex items-center justify-center bg-sky-900 text-white border-2 border-sky-800 shadow-md rounded-xl p-6 w-48 shrink-0 z-10 relative">
+                                    <div class="text-center font-bold text-lg leading-relaxed">地质灾害评估<br><span class="text-sky-300">基础数据库</span></div>
+                                    <div class="hidden lg:block absolute right-0 top-1/2 w-6 border-b-2 border-sky-200 transform translate-x-full"></div>
+                                </div>
+                                
+                                <!-- 分支节点 -->
+                                <div class="flex flex-col gap-5 relative w-full border-l-0 lg:border-l-2 border-sky-200 pl-0 lg:pl-6 py-2">
+                                    
+                                    <!-- 分支一：易发性 -->
+                                    <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-4 flex flex-col md:flex-row gap-4 items-start relative">
+                                        <div class="hidden lg:block absolute left-0 top-8 w-6 border-b-2 border-sky-200 transform -translate-x-full"></div>
+                                        <div class="w-full md:w-1/3 border-l-4 border-emerald-500 pl-3 pt-1">
+                                            <div class="font-bold text-emerald-900">易发性评价</div>
+                                            <div class="text-[10px] text-emerald-600 font-semibold font-mono">Susceptibility</div>
+                                        </div>
+                                        <div class="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                                            <div class="bg-emerald-50/40 p-2.5 rounded border border-emerald-100 flex flex-col gap-1">
+                                                <span class="font-bold text-emerald-800">1. 历史灾害数据</span><span class="text-slate-400 font-mono text-[10px]">(Shapefile 矢量点)</span>
+                                            </div>
+                                            <div class="bg-emerald-50/40 p-2.5 rounded border border-emerald-100 flex flex-col gap-1">
+                                                <span class="font-bold text-emerald-800">2. 基础地形地貌</span><span class="text-slate-400 font-mono text-[10px]">(DEM 栅格数据)</span>
+                                            </div>
+                                            <div class="bg-emerald-50/40 p-2.5 rounded border border-emerald-100 flex flex-col gap-1">
+                                                <span class="font-bold text-emerald-800">3. 地层岩性数据</span><span class="text-slate-400 font-mono text-[10px]">(Shapefile 矢量面)</span>
+                                            </div>
+                                            <div class="bg-emerald-50/40 p-2.5 rounded border border-emerald-100 flex flex-col gap-1">
+                                                <span class="font-bold text-emerald-800">4. 地质构造数据</span><span class="text-slate-400 font-mono text-[10px]">(Shapefile 矢量线)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 分支二：危险性 -->
+                                    <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-4 flex flex-col md:flex-row gap-4 items-start relative">
+                                        <div class="hidden lg:block absolute left-0 top-8 w-6 border-b-2 border-sky-200 transform -translate-x-full"></div>
+                                        <div class="w-full md:w-1/3 border-l-4 border-amber-500 pl-3 pt-1">
+                                            <div class="font-bold text-amber-900">危险性评价</div>
+                                            <div class="text-[10px] text-amber-600 font-semibold font-mono">Hazard</div>
+                                        </div>
+                                        <div class="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                                            <div class="bg-amber-50/40 p-2.5 rounded border border-amber-100 flex flex-col gap-1">
+                                                <span class="font-bold text-amber-800">1. 易发性成果数据</span><span class="text-slate-400 font-mono text-[10px]">(栅格数据)</span>
+                                            </div>
+                                            <div class="bg-amber-50/40 p-2.5 rounded border border-amber-100 flex flex-col gap-1">
+                                                <span class="font-bold text-amber-800">2. 动态/外在诱发因素</span><span class="text-slate-400 font-mono text-[10px]">(气象降雨量等)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 分支三：易损性 -->
+                                    <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-4 flex flex-col md:flex-row gap-4 items-start relative">
+                                        <div class="hidden lg:block absolute left-0 top-8 w-6 border-b-2 border-sky-200 transform -translate-x-full"></div>
+                                        <div class="w-full md:w-1/3 border-l-4 border-indigo-500 pl-3 pt-1">
+                                            <div class="font-bold text-indigo-900">易损性评价</div>
+                                            <div class="text-[10px] text-indigo-600 font-semibold font-mono">Vulnerability</div>
+                                        </div>
+                                        <div class="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                                            <div class="bg-indigo-50/40 p-2.5 rounded border border-indigo-100 flex flex-col gap-1">
+                                                <span class="font-bold text-indigo-800">1. 人口与社会经济</span><span class="text-slate-400 font-mono text-[10px]">(空间人口分布栅格)</span>
+                                            </div>
+                                            <div class="bg-indigo-50/40 p-2.5 rounded border border-indigo-100 flex flex-col gap-1">
+                                                <span class="font-bold text-indigo-800">2. 交通基础设施</span><span class="text-slate-400 font-mono text-[10px]">(道路交通网矢量线)</span>
+                                            </div>
+                                            <div class="bg-indigo-50/40 p-2.5 rounded border border-indigo-100 flex flex-col gap-1 sm:col-span-2">
+                                                <span class="font-bold text-indigo-800">3. 建筑物设施矢量</span><span class="text-slate-400 font-mono text-[10px]">(居民点范围矢量面)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 分指四：风险性 -->
+                                    <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-4 flex flex-col md:flex-row gap-4 items-start relative">
+                                        <div class="hidden lg:block absolute left-0 top-8 w-6 border-b-2 border-sky-200 transform -translate-x-full"></div>
+                                        <div class="w-full md:w-1/3 border-l-4 border-rose-500 pl-3 pt-1">
+                                            <div class="font-bold text-rose-900">风险性评价</div>
+                                            <div class="text-[10px] text-rose-600 font-semibold font-mono">Risk</div>
+                                        </div>
+                                        <div class="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                                            <div class="bg-rose-50/40 p-2.5 rounded border border-rose-100 flex flex-col gap-1">
+                                                <span class="font-bold text-rose-800">1. 危险性评价成果</span><span class="text-slate-400 font-mono text-[10px]">(栅格数据)</span>
+                                            </div>
+                                            <div class="bg-rose-50/40 p-2.5 rounded border border-rose-100 flex flex-col gap-1">
+                                                <span class="font-bold text-rose-800">2. 易损性评价成果</span><span class="text-slate-400 font-mono text-[10px]">(栅格数据)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 数据：下载渠道 -->
+                        <div id="deep-pane-mod2-data-source" class="deep-pane-mod2 hidden space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-sky-500 pl-3">数据获取途径与开源下载渠道</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                针对学生群体在开展相关实验与课程设计时常常面临“数据去哪找、找什么格式”的难题，本模块梳理了地质灾害评估所需数据体系及其对应官方、开源的下载渠道。
+                            </p>
+                            
+                            <div class="overflow-x-auto rounded-lg border border-slate-200 mt-4">
+                                <table class="w-full academic-table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th width="20%" class="bg-sky-50/50 border-sky-200 text-sky-950">数据大类</th>
+                                            <th width="40%" class="bg-sky-50/50 border-sky-200 text-sky-950">具体数据内容与精度要求</th>
+                                            <th class="bg-sky-50/50 border-sky-200 text-sky-950">推荐官方下载网站与平台入口</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="font-semibold text-slate-900">基础地形地貌数据</td>
+                                            <td>30m分辨率的数字高程模型 (DEM) 栅格数据</td>
+                                            <td class="font-mono text-xs text-slate-600 break-all bg-slate-50 p-2 rounded">地理空间数据云<br>http://www.gscloud.cn/</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-semibold text-slate-900">路网数据</td>
+                                            <td>1:25万或1:100万全国基础地理空间矢量数据库</td>
+                                            <td class="font-mono text-xs text-slate-600 break-all bg-slate-50 p-2 rounded">天地图平台<br>https://cloudcenter.tianditu.gov.cn/</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-semibold text-slate-900">水系数据</td>
+                                            <td>1:25万 or 1:100万国家基础地理数据中河流图层</td>
+                                            <td class="font-mono text-xs text-slate-600 break-all bg-slate-50 p-2 rounded">天地图平台<br>https://cloudcenter.tianditu.gov.cn/</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-semibold text-slate-900">降雨数据</td>
+                                            <td>包含小时、日、月降水量及累年气候标准值</td>
+                                            <td class="font-mono text-xs text-slate-600 break-all bg-slate-50 p-2 rounded">中国气象数据网<br>https://data.cma.cn/</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-semibold text-slate-900">地表覆盖数据</td>
+                                            <td>30m分辨率全球地表覆盖数据</td>
+                                            <td class="font-mono text-xs text-slate-600 break-all bg-slate-50 p-2 rounded">国家地球系统科学数据中心<br>https://www.geodata.cn/main/</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-semibold text-slate-900">地质构造数据</td>
+                                            <td>断裂带空间分布矢量数据</td>
+                                            <td class="font-mono text-xs text-slate-600 break-all bg-slate-50 p-2 rounded">中国地质调查局地质云门户<br>https://geocloud.cgs.gov.cn/</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-semibold text-slate-900">地质岩性数据</td>
+                                            <td>中国地质岩性空间分布数据</td>
+                                            <td class="font-mono text-xs text-slate-600 break-all bg-slate-50 p-2 rounded">资源环境科学数据平台<br>https://www.resdc.cn</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-semibold text-slate-900">人口数据</td>
+                                            <td>100m或1km分辨率的人口分布影像</td>
+                                            <td class="font-mono text-xs text-slate-600 break-all bg-slate-50 p-2 rounded">WorldPop全球人口数据库<br>https://hub.worldpop.org/</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 数据预处理 -->
+                <div id="mod2-preprocess" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+                    
+                    <div class="flex border-b border-slate-200 bg-sky-50/50 pt-2 px-4 gap-4">
+                        <button onclick="switchDeepMod2('preprocess', 'flow')" id="deep-tab-mod2-preprocess-flow" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-sky-900 border-sky-600 bg-white transition-all rounded-t-lg">预处理流程架构</button>
+                        <button onclick="switchDeepMod2('preprocess', 'steps')" id="deep-tab-mod2-preprocess-steps" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">ArcGIS操作规范</button>
+                    </div>
+
+                    <div class="p-8">
+                        <!-- 预处理：流水线阵列 (增强色彩美学) -->
+                        <div id="deep-pane-mod2-preprocess-flow" class="deep-pane-mod2 space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-sky-500 pl-3">数据预处理与网格准备</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                基础地理空间数据的完备性、空间投影系统的协调性以及几何分辨率的一致性是保证区域评估精度与成果科学价值的基石。原始采集的全国数字高程模型及相关矢量底图由于覆盖尺度宏大、多采用地理坐标系，无法直接应用于局部行政区域的精细化地图代数运算。
+                            </p>
+                            
+                            <!-- 炫彩流程卡片阵列 -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 w-full mt-8">
+                                <!-- 分组 1 -->
+                                <div class="bg-sky-50/30 rounded-xl border border-sky-100 p-5 flex flex-col items-center border-t-4 border-t-sky-500 shadow-sm">
+                                    <div class="text-sm font-bold text-sky-900 mb-4 text-center border-b border-sky-100 w-full pb-2">基础：矢量数据</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">01 矢量行政边界裁剪</div>
+                                    <div class="text-sky-300 my-2 font-bold">↓</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">02 矢量要素投影转换</div>
+                                </div>
+                                
+                                <!-- 分组 2 -->
+                                <div class="bg-emerald-50/30 rounded-xl border border-emerald-100 p-5 flex flex-col items-center border-t-4 border-t-emerald-500 shadow-sm">
+                                    <div class="text-sm font-bold text-emerald-900 mb-4 text-center border-b border-emerald-100 w-full pb-2">基础：DEM 栅格</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">03 原始栅格投影转换</div>
+                                    <div class="text-emerald-300 my-2 font-bold">↓</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">04 栅格按行政界裁剪</div>
+                                    <div class="text-emerald-300 my-2 font-bold">↓</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">05 30m空间重采样</div>
+                                </div>
+
+                                <!-- 分组 3 -->
+                                <div class="bg-indigo-50/30 rounded-xl border border-indigo-100 p-5 flex flex-col items-center border-t-4 border-t-indigo-500 shadow-sm">
+                                    <div class="text-sm font-bold text-indigo-900 mb-4 text-center border-b border-indigo-100 w-full pb-2">易损性：人员密度</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">06 人员密度焦点平滑</div>
+                                    <div class="text-indigo-300 my-2 font-bold">↓</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">07 缺失像元回填</div>
+                                </div>
+
+                                <!-- 分组 4 -->
+                                <div class="bg-amber-50/30 rounded-xl border border-amber-100 p-5 flex flex-col items-center border-t-4 border-t-amber-500 shadow-sm">
+                                    <div class="text-sm font-bold text-amber-900 mb-4 text-center border-b border-amber-100 w-full pb-2">易损性：建筑与道路</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">08 道路/建筑栅格化赋值</div>
+                                    <div class="text-amber-300 my-2 font-bold">↓</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">09 斜坡面提取零值底板</div>
+                                    <div class="text-amber-300 my-2 font-bold">↓</div>
+                                    <div class="w-full bg-white border border-slate-200 shadow-sm rounded p-3 text-center text-xs text-slate-700 font-semibold">10 承灾体零值背景回填</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 预处理：操作规范 -->
+                        <div id="deep-pane-mod2-preprocess-steps" class="deep-pane-mod2 hidden space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-sky-500 pl-3">ArcGIS 预处理实操步骤规范</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                为实现全国宏观尺度数据向研究区高精度评估数据的收敛，本章节系统梳理基于 ArcGIS 10.8.2 平台的基础地理空间数据裁剪、投影转换、30 米分辨率重采样，以及人员、道路、建筑物易损性指标的规范预处理流程。
+                            </p>
+                            
+                            <div class="overflow-x-auto rounded-lg border border-slate-200 mt-4">
+                                <table class="w-full academic-table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th width="8%" class="text-center bg-sky-50/50 border-sky-200 text-sky-950">序号</th>
+                                            <th width="22%" class="bg-sky-50/50 border-sky-200 text-sky-950">流程步骤名称</th>
+                                            <th width="35%" class="bg-sky-50/50 border-sky-200 text-sky-950">对应工具路径 / 操作步骤</th>
+                                            <th class="bg-sky-50/50 border-sky-200 text-sky-950">关键参数 / 技术目的</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="text-center font-bold text-slate-400">1</td><td class="font-semibold text-slate-900">矢量行政边界裁剪</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">分析工具 -> 提取分析 -> 裁剪</td><td>裁剪要素设为行政区划面图层</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">2</td><td class="font-semibold text-slate-900">矢量要素投影转换</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">数据管理工具 -> 投影和变换 -> 投影</td><td>输出坐标系指定为 WGS 1984 UTM Zone 50N</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">3</td><td class="font-semibold text-slate-900">原始栅格投影转换</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">数据管理工具 -> 投影和变换 -> 栅格 -> 投影栅格</td><td>重采样技术选择 BILINEAR</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">4</td><td class="font-semibold text-slate-900">栅格按行政界裁剪</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">数据管理工具 -> 栅格 -> 栅格处理 -> 裁剪</td><td>必须勾选“使用输入要素裁剪几何”</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">5</td><td class="font-semibold text-slate-900">30m空间重采样</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">数据管理工具 -> 栅格 -> 栅格处理 -> 重采样</td><td>像元大小设为 30</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">6</td><td class="font-semibold text-slate-900">人员密度焦点平滑</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 邻域分析 -> 焦点统计</td><td>统计类型选择 MEAN</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">7</td><td class="font-semibold text-slate-900">缺失像元回填</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 地图代数 -> 栅格计算器</td><td>公式：Con(IsNull(“文件”),”空白栅格”,”文件”)</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">8</td><td class="font-semibold text-slate-900">道路/建筑栅格化赋值</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">转换工具 -> 转为栅格 -> 要素转栅格</td><td>像元大小设为 30</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">9</td><td class="font-semibold text-slate-900">斜坡面提取零值底板</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">属性表 Add Field -> 字段计算器赋0 -> 要素转栅格</td><td>输出图层命名为空白栅格</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">10</td><td class="font-semibold text-slate-900">承灾体零值背景回填</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 地图代数 -> 栅格计算器</td><td>公式：Con(IsNull(“文件”),”空白栅格”,”文件”)</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 划分斜坡单元 (完全重新重构对齐的SVG流程连线系统) -->
+                <div id="mod2-slope" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+                    
+                    <div class="flex border-b border-slate-200 bg-sky-50/50 pt-2 px-4 gap-4">
+                        <button onclick="switchDeepMod2('slope', 'theory')" id="deep-tab-mod2-slope-theory" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-sky-900 border-sky-600 bg-white transition-all rounded-t-lg">斜坡单元理论体系</button>
+                        <button onclick="switchDeepMod2('slope', 'steps')" id="deep-tab-mod2-slope-steps" class="deep-tab-btn px-4 py-3 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">水文提取实操步骤</button>
+                    </div>
+
+                    <div class="p-8">
+                        <!-- 斜坡单元：水文分析流程图 (SVG精密对齐技术) -->
+                        <div id="deep-pane-mod2-slope-theory" class="deep-pane-mod2 space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-sky-500 pl-3">网格限制与斜坡单元必要性</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                地质灾害分析中如果仅以规则网格像元为评价底图，会割裂坡体固有的连续几何学与力学状态。斜坡单元是控制重力侵蚀、岩土体剪切破坏以及滑坡面贯通，且完全符合自然孕灾机理的最小地形物理单元。
+                            </p>
+                            
+                            <!-- 像素级对齐的双向水文分析流程 -->
+                            <div class="bg-white border border-slate-200 rounded-xl p-6 flex flex-col items-center w-full mt-6 shadow-sm overflow-x-auto">
+                                <div class="w-full max-w-4xl min-w-[760px] flex flex-col items-center">
+                                    
+                                    <!-- Top Box: DEM 处理 -->
+                                    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-md text-center text-white z-10 relative">
+                                        <div class="text-xs font-bold text-sky-400 mb-3 border-b border-slate-800 pb-2 uppercase tracking-wider">阶段 I-II: DEM 处理与表面分析</div>
+                                        <div class="bg-slate-800 border border-slate-700 p-2.5 rounded text-xs text-slate-200 font-semibold mb-2">11 DEM低通平滑处理</div>
+                                        <div class="text-sky-400 my-1 font-bold text-xs">↓</div>
+                                        <div class="bg-slate-800 border border-slate-700 p-2.5 rounded text-xs text-slate-200 font-semibold">12 地形曲率表面提取</div>
+                                    </div>
+                                    
+                                    <!-- 完美正对准的分支连接线 (SVG) -->
+                                    <!-- 在大中型屏幕上显示精密的 SVG 连线，宽度 896px 对应 max-w-4xl 框架 -->
+                                    <div class="hidden md:flex w-full justify-center -my-px" style="height: 48px;">
+                                        <svg class="w-full h-full text-slate-300" viewBox="0 0 896 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                            <!-- 正中央向下伸出的垂直总线，直接对准 Top Box 底部中心 -->
+                                            <line x1="448" y1="0" x2="448" y2="24" />
+                                            <!-- 水平分流总线，精准连接左右两列的物理几何中心点 (216px 和 680px) -->
+                                            <line x1="216" y1="24" x2="680" y2="24" />
+                                            <!-- 左侧垂直下落支线，直对“正向水文”顶部中心 -->
+                                            <line x1="216" y1="24" x2="216" y2="48" />
+                                            <!-- 右侧垂直下落支线，直对“反向水文”顶部中心 -->
+                                            <line x1="680" y1="24" x2="680" y2="48" />
+                                        </svg>
+                                    </div>
+                                    
+                                    <!-- 手机端堆叠时的垂直占位箭头 -->
+                                    <div class="flex md:hidden justify-center my-3 text-slate-400 text-xl font-bold">↓</div>
+
+                                    <!-- Middle: Parallel Columns (100% 对齐) -->
+                                    <div class="flex flex-col md:flex-row w-full gap-8 justify-center items-stretch">
+                                        
+                                        <!-- Left Column: Positive (Teal色调) -->
+                                        <div class="flex-1 bg-emerald-50/40 border border-emerald-100 rounded-xl p-5 shadow-sm text-center flex flex-col justify-between">
+                                            <div class="text-sm font-bold text-emerald-900 mb-4 border-b border-emerald-100 pb-2">阶段 III: 正向水文提取 (山脊线)</div>
+                                            <div class="space-y-1.5">
+                                                <div class="bg-white border border-emerald-100 p-2 rounded text-xs text-slate-700 font-semibold">13 曲率表面水文填洼</div>
+                                                <div class="text-emerald-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-white border border-emerald-100 p-2 rounded text-xs text-slate-700 font-semibold">14 计算流向</div>
+                                                <div class="text-emerald-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-white border border-emerald-100 p-2 rounded text-xs text-slate-700 font-semibold">15 统计累积流量</div>
+                                                <div class="text-emerald-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-white border border-emerald-100 p-2 rounded text-xs text-slate-700 font-semibold">16 代数河网生成</div>
+                                                <div class="text-emerald-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-white border border-emerald-100 p-2 rounded text-xs text-slate-700 font-semibold">17 构建河流链接</div>
+                                                <div class="text-emerald-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-white border border-emerald-100 p-2 rounded text-xs text-slate-700 font-semibold">18 栅格河网矢量化</div>
+                                                <div class="text-emerald-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-white border border-emerald-100 p-2 rounded text-xs text-slate-700 font-semibold">19 划分径流集水区</div>
+                                                <div class="text-emerald-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-emerald-600 border border-emerald-500 text-white p-2.5 rounded text-xs font-bold shadow-sm">20 输出正向多边形 (山脊)</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Right Column: Negative (Coral暖橙色调) -->
+                                        <div class="flex-1 bg-rose-50/40 border border-rose-100 rounded-xl p-5 shadow-sm text-center flex flex-col justify-between">
+                                            <div class="text-sm font-bold text-rose-900 mb-4 border-b border-rose-100 pb-2">阶段 IV: 反向水文提取 (山谷线)</div>
+                                            <div class="space-y-2 flex-1 flex flex-col justify-between">
+                                                <div class="bg-white border border-rose-100 p-2.5 rounded text-xs text-slate-700 font-semibold">21 曲率表面反转</div>
+                                                <div class="text-rose-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-white border-2 border-rose-200 border-dashed p-8 rounded-xl text-xs text-rose-800 font-bold flex-1 flex items-center justify-center leading-relaxed">
+                                                    <div>
+                                                        <span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded text-[10px] font-extrabold block mb-2 w-max mx-auto border border-rose-200">核心循环</span>
+                                                        22 循环重复左侧 13 至 19<br>的全部八个水文步骤提取
+                                                    </div>
+                                                </div>
+                                                <div class="text-rose-400 font-bold text-[10px]">↓</div>
+                                                <div class="bg-rose-600 border border-rose-500 text-white p-2.5 rounded text-xs font-bold shadow-sm">23 输出反向多边形 (山谷)</div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- 完美对齐的下方汇流连线 (SVG) -->
+                                    <div class="hidden md:flex w-full justify-center -my-px" style="height: 48px;">
+                                        <svg class="w-full h-full text-slate-300" viewBox="0 0 896 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                            <!-- 左侧垂直下落支线 (虚线代表间接/水文拓扑并列) -->
+                                            <line x1="216" y1="0" x2="216" y2="24" stroke-dasharray="4,4" />
+                                            <!-- 右侧垂直下落支线 -->
+                                            <line x1="680" y1="0" x2="680" y2="24" />
+                                            <!-- 水平汇流合并线，连接两个分支 (216px 到 680px) -->
+                                            <line x1="216" y1="24" x2="680" y2="24" />
+                                            <!-- 中央向下垂直引入线，完美对准终端 24 号节点 -->
+                                            <line x1="448" y1="24" x2="448" y2="48" />
+                                        </svg>
+                                    </div>
+                                    
+                                    <!-- 手机端堆叠时的垂直占位箭头 -->
+                                    <div class="flex md:hidden justify-center my-3 text-slate-400 text-xl font-bold">↓</div>
+
+                                    <!-- Terminal Node (极佳高亮蓝色) -->
+                                    <div class="mt-2 bg-indigo-600 text-white border-2 border-indigo-500 p-5 rounded-xl shadow-lg w-full max-w-md text-center">
+                                        <div class="text-base font-extrabold tracking-wider">24 拓扑叠加联合</div>
+                                        <div class="text-xs text-indigo-200 mt-1 font-mono font-medium">(输出高精度力学平衡斜坡单元)</div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 斜坡单元：操作规范 -->
+                        <div id="deep-pane-mod2-slope-steps" class="deep-pane-mod2 hidden space-y-6">
+                            <h3 class="text-xl font-bold text-slate-900 border-l-4 border-sky-500 pl-3">斜坡单元划分 ArcGIS 实操步骤</h3>
+                            <p class="text-slate-700 leading-relaxed">
+                                以高程图 (DEM) 为材料、水文分析工具为媒介，进行正反向多边形联合以划分斜坡单元的具体软件操作流程如下：
+                            </p>
+                            
+                            <div class="overflow-x-auto rounded-lg border border-slate-200 mt-4">
+                                <table class="w-full academic-table text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th width="8%" class="text-center bg-sky-50/50 border-sky-200 text-sky-950">序号</th>
+                                            <th width="22%" class="bg-sky-50/50 border-sky-200 text-sky-950">流程步骤名称</th>
+                                            <th width="35%" class="bg-sky-50/50 border-sky-200 text-sky-950">对应工具路径 / 操作步骤</th>
+                                            <th class="bg-sky-50/50 border-sky-200 text-sky-950">关键参数 / 技术目的</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="text-center font-bold text-slate-400">11</td><td class="font-semibold text-slate-900">DEM低通平滑处理</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 邻域分析 -> 滤波器</td><td>滤波器类型选择 LOW，消除高频离散尖峰</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">12</td><td class="font-semibold text-slate-900">地形曲率表面提取</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 表面分析 -> 曲率</td><td>生成控制重力侵蚀的地形极性变化栅格</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">13</td><td class="font-semibold text-slate-900">曲率表面水文填洼</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 水文分析 -> 填洼</td><td>清除极低洼的假洼地，确保流向通畅</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">14</td><td class="font-semibold text-slate-900">计算流向</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 水文分析 -> 流向</td><td>生成基于 D8 算法的指向栅格</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">15</td><td class="font-semibold text-slate-900">统计累积流量</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 水文分析 -> 流量</td><td>统计汇聚路径上的上游栅格数</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">16</td><td class="font-semibold text-slate-900">代数河网生成</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 地图代数 -> 栅格计算器</td><td>设定的提取阈值一定要比流量栅格的最小值更小</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">17</td><td class="font-semibold text-slate-900">构建河流链接</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 水文分析 -> 河流链接</td><td>输入栅格河流与流向，生成链接段</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">18</td><td class="font-semibold text-slate-900">栅格河网矢量化</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 水文分析 -> 栅格河网矢量化</td><td>建立相交交汇点，生成矢量河网</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">19</td><td class="font-semibold text-slate-900">划分径流集水区</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 水文分析 -> 集水区</td><td>确定上游分水岭面积及集水盆地网格</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">20</td><td class="font-semibold text-slate-900">输出正向多边形 (山脊)</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">转换工具 -> 由栅格转出 -> 栅格转面</td><td>切勿勾选“简化面”，留阶梯边界以拟合力学走势</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">21</td><td class="font-semibold text-slate-900">曲率表面反转</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">Spatial Analyst 工具 -> 地图代数 -> 栅格计算器</td><td>公式： -"曲率文件" 将凸脊与凹谷逆反</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">22</td><td class="font-semibold text-slate-900 italic text-slate-500">重复循环操作</td><td class="font-mono text-xs text-slate-500 bg-slate-50 p-2 rounded italic">重复执行上述 13 至 19 的全部八个水文步骤</td><td>重新输入反转后的曲率栅格，提取被山谷线包络约束的补充多边形</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">23</td><td class="font-semibold text-slate-900">输出反向多边形 (山谷)</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">转换工具 -> 由栅格转出 -> 栅格转面</td><td>获取与脊地图层形成几何互补的谷地盆地</td></tr>
+                                        <tr><td class="text-center font-bold text-slate-400">24</td><td class="font-semibold text-slate-900">拓扑叠加联合</td><td class="font-mono text-xs text-slate-600 bg-slate-50 p-2 rounded">分析工具 -> 叠加分析 -> 联合</td><td class="font-bold text-indigo-800 bg-indigo-50/50">空间交叉形成侧向临空力学平衡的高清斜坡单元</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ====================================================================== -->
+            <!-- 模块三：研究区地质概况                                                       -->
+            <!-- ====================================================================== -->
+            <section id="module-container-3" class="hidden space-y-10 max-w-6xl mx-auto animate-fade-in">
+                <div class="border-b border-slate-300 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-slate-900">研究区地质概况：调兵山市</h2>
+                    <p class="text-slate-600 mt-2 text-base">深入剖析研究区的自然地理条件、多维地质图层特征及历史地质灾害发育现状，是开展高精度地质灾害评估的客观基石。</p>
+                </div>
+
+                <!-- 1. 自然地理概况（图文并排布局） -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+                    <h3 class="text-xl font-bold text-slate-900 border-l-4 border-slate-700 pl-3 mb-6">自然地理与地形地貌概况</h3>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-slate-700 leading-relaxed text-sm lg:text-base">
+                            <p>调兵山市位于辽宁省北部，地理坐标跨度广阔，是连接东北重工业基地的重要枢纽地带。整体地形受区域地质构造影响，呈现出显著的<strong class="text-slate-900">“西高东低”</strong>阶梯状分布特征。</p>
+                            <p>西部为低山丘陵区，地形起伏度大，沟谷纵横交错，为崩塌和泥石流的发生提供了天然的势能条件；东部逐渐过渡为冲积平原 and 微起伏的台地，地势相对平坦开阔，人类工程活动与城市基础设施高度密集。</p>
+                            <div class="bg-slate-50 p-4 border border-slate-200 rounded-lg mt-4">
+                                <div class="font-bold text-slate-800 mb-2">区域环境特征提取：</div>
+                                <ul class="list-disc pl-5 space-y-1 text-slate-600 text-sm">
+                                    <li>季风性气候显著，夏季降雨高度集中，易形成诱发灾害的极端水文条件。</li>
+                                    <li>历史上长期存在煤炭资源开采活动，采空区广泛分布，直接改变了原生地层应力。</li>
+                                    <li>地表水系主要呈季节性特征，沟谷汇水面积与坡降直接控制水动力侵蚀强度。</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- 位置图占位符限制高度且加入图题 -->
+                        <div class="flex flex-col items-center">
+                            <img src="images/location-map.png" alt="调兵山市地理位置图" class="content-img max-h-80 object-contain bg-slate-50 p-2 border border-slate-100 rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/500x400/f8fafc/64748b?text=调兵山市地理位置图';">
+                            <p class="text-xs text-slate-500 mt-2 font-medium">调兵山市地理位置及地形高程图</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 核心地质图层视口（交互式 Tab 面板） -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+                    <h3 class="text-xl font-bold text-slate-900 border-l-4 border-slate-700 pl-3 mb-6">核心孕灾环境地质图层空间特征</h3>
+                    <p class="text-slate-600 text-sm mb-6">以下为研究区孕灾机理分析中最为关键的四大基础环境控制图层，请点击选项卡以切换查看不同维度的空间分布状况。</p>
+
+                    <!-- 图层切换器 -->
+                    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-px">
+                        <button onclick="switchMod3Layer('lithology')" id="layer-btn-lithology" class="mod3-layer-btn px-5 py-2.5 text-sm font-bold border-b-2 text-slate-900 border-slate-900 bg-white transition-all rounded-t-lg">
+                            地层岩性图
+                        </button>
+                        <button onclick="switchMod3Layer('soil')" id="layer-btn-soil" class="mod3-layer-btn px-5 py-2.5 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">
+                            土壤植被图
+                        </button>
+                        <button onclick="switchMod3Layer('faults')" id="layer-btn-faults" class="mod3-layer-btn px-5 py-2.5 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">
+                            水文地质图
+                        </button>
+                        <button onclick="switchMod3Layer('rainfall')" id="layer-btn-rainfall" class="mod3-layer-btn px-5 py-2.5 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg">
+                            降雨量等值线图
+                        </button>
+                    </div>
+
+                    <!-- 交互占位内容区 -->
+                    <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        
+                        <!-- 岩性图 -->
+                        <div id="layer-pane-lithology" class="mod3-layer-pane flex flex-col items-center">
+                            <div class="space-y-4 text-center">
+                                <img src="images/lithology-map.png" alt="地层岩性图" class="content-img max-h-[350px] object-contain" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=地层岩性图';">
+                                <p class="text-xs text-slate-500 font-semibold">调兵山市地层岩性空间分布图</p>
+                                <p class="text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">岩性是坡体失稳的物质基础。研究区软弱结构面发育区域多见于侏罗系、白垩系泥岩与砂页岩互层地带，抗剪强度低，极易在水作用下软化形成滑动面。</p>
+                            </div>
+                        </div>
+
+                        <!-- 土壤植被图 -->
+                        <div id="layer-pane-soil" class="mod3-layer-pane hidden flex flex-col items-center">
+                            <div class="space-y-4 text-center">
+                                <img src="images/soil-map.png" alt="土壤植被图" class="content-img max-h-[350px] object-contain" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=土壤植被图';">
+                                <p class="text-xs text-slate-500 font-semibold">调兵山市土壤植被类型分布图</p>
+                                <p class="text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">覆盖层厚度与植被根系的固土保水能力直接影响地表入渗率及坡面抗冲刷性能，是评估浅层滑坡与泥石流物源启动的关键因子。</p>
+                            </div>
+                        </div>
+
+                        <!-- 水文地质图 -->
+                        <div id="layer-pane-faults" class="mod3-layer-pane hidden flex flex-col items-center">
+                            <div class="space-y-4 text-center">
+                                <img src="images/faults-map.png" alt="水文地质图" class="content-img max-h-[350px] object-contain" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=水文地质图';">
+                                <p class="text-xs text-slate-500 font-semibold">调兵山市水文地质图</p>
+                                <p class="text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">河流的长期侧蚀作用极易导致斜坡坡脚遭受剥蚀破坏，地表水持续入渗会显著软化岩土体、大幅提高孔隙水压力，是诱发区内滑坡、崩塌等斜坡失稳灾害的关键水动力控制因子 。</p>
+                            </div>
+                        </div>
+
+                        <!-- 降雨量等值线图 -->
+                        <div id="layer-pane-rainfall" class="mod3-layer-pane hidden flex flex-col items-center">
+                            <div class="space-y-4 text-center">
+                                <img src="images/rainfall-map.png" alt="降雨量等值线图" class="content-img max-h-[350px] object-contain" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=降雨量等值线图';">
+                                <p class="text-xs text-slate-500 font-semibold">调兵山市多年平均降雨量等值线图</p>
+                                <p class="text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">降雨是滑坡、崩塌及泥石流最为核心的外部触发因子。暴雨期孔隙水压力急剧上升，不仅增加坡体自重，更大幅削弱潜在滑动面的抗剪强度。</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 3. 地质灾害发育特征（数据统计与分布图） -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+                    <h3 class="text-xl font-bold text-slate-900 border-l-4 border-slate-700 pl-3 mb-6">地质灾害历史发育规模与空间分布特征</h3>
+                    
+                    <div class="grid grid-cols-1 xl:grid-cols-5 gap-8 items-center mt-6">
+                        
+                        <!-- 左侧：原生 炫彩统计进度条 -->
+                        <div class="xl:col-span-2 space-y-6 bg-slate-50 border border-slate-200 rounded-xl p-6">
+                            <div class="text-center border-b border-slate-200 pb-4 mb-4">
+                                <div class="text-3xl font-extrabold text-slate-900">47<span class="text-sm text-slate-500 font-normal ml-1">处</span></div>
+                                <div class="text-sm text-slate-600 mt-1 font-semibold">研究区历史地质灾害隐患点总计</div>
+                            </div>
+
+                            <!-- 数据条目 1：地面塌陷 (深灰色) -->
+                            <div>
+                                <div class="flex justify-between text-sm font-bold text-slate-700 mb-2">
+                                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-slate-800 rounded-sm inline-block"></span>地面塌陷 (40处)</span>
+                                    <span class="text-slate-900">85.11%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                                    <div class="bg-slate-800 h-3 rounded-full progress-bar-fill" style="width: 85.11%"></div>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-2">受长期采煤工程活动控制，为该区绝对主导灾种。</div>
+                            </div>
+
+                            <!-- 数据条目 2：崩塌 (Rose红褐色) -->
+                            <div class="pt-2">
+                                <div class="flex justify-between text-sm font-bold text-rose-800 mb-2">
+                                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-rose-600 rounded-sm inline-block"></span>崩塌灾害 (6处)</span>
+                                    <span class="text-rose-900">12.77%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                                    <div class="bg-rose-600 h-3 rounded-full progress-bar-fill" style="width: 12.77%"></div>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-2">集中分布于西部高陡边坡及废弃矿坑高切坡处。</div>
+                            </div>
+
+                            <!-- 数据条目 3：泥石流 (Teal深青色) -->
+                            <div class="pt-2">
+                                <div class="flex justify-between text-sm font-bold text-teal-800 mb-2">
+                                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 bg-teal-600 rounded-sm inline-block"></span>泥石流灾害 (1处)</span>
+                                    <span class="text-teal-900">2.13%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                                    <div class="bg-teal-600 h-3 rounded-full progress-bar-fill" style="width: 2.13%"></div>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-2">发育于具有充足沟道松散物源与水动力条件的特定流域。</div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧：灾害分布图 -->
+                        <div class="xl:col-span-3 flex flex-col items-center">
+                            <img src="images/hazards-map.png" alt="地质灾害分布图" class="content-img max-h-96 object-contain bg-slate-50 p-2 border border-slate-100 rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=地质灾害隐患空间分布图';">
+                            <p class="text-xs text-slate-500 mt-2 font-medium">调兵山市地质灾害隐患空间分布图</p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ====================================================================== -->
+            <!-- 模块四：地质灾害评估流程                                                    -->
+            <!-- ====================================================================== -->
+            <section id="module-container-4" class="hidden space-y-8 max-w-6xl mx-auto animate-fade-in">
+                <div class="border-b border-slate-300 pb-4 mb-6">
+                    <h2 class="text-3xl font-bold text-slate-900">地质灾害评估流程</h2>
+                    <p class="text-slate-600 mt-2 text-base">本模块展示基于地理信息系统与统计模型的地质灾害空间评价全流程，从基础地形诱发敏感性出发，逐步叠加外在水文气象触发条件与社会经济暴露度，最终实现灾害风险量化。</p>
+                </div>
+
+                <!-- 四级导航 Tab -->
+                <div class="flex flex-wrap gap-2 p-1.5 bg-slate-50 rounded-xl border border-slate-200 w-max mb-6">
+                    <button onclick="switchMod4Tab('susceptibility')" id="btn-mod4-susceptibility" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg bg-white border border-slate-300 text-emerald-800 transition-all shadow-sm ring-1 ring-emerald-500/10">
+                        易发性评价
+                        <div class="text-[10px] font-mono font-bold text-emerald-600 mt-0.5">Susceptibility</div>
+                    </button>
+                    <button onclick="switchMod4Tab('hazard')" id="btn-mod4-hazard" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all">
+                        危险性评价
+                        <div class="text-[10px] font-mono font-bold text-slate-500 mt-0.5">Hazard</div>
+                    </button>
+                    <button onclick="switchMod4Tab('vulnerability')" id="btn-mod4-vulnerability" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all">
+                        易损性评价
+                        <div class="text-[10px] font-mono font-bold text-slate-500 mt-0.5">Vulnerability</div>
+                    </button>
+                    <button onclick="switchMod4Tab('risk')" id="btn-mod4-risk" class="px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all">
+                        风险性评价
+                        <div class="text-[10px] font-mono font-bold text-slate-500 mt-0.5">Risk</div>
+                    </button>
+                </div>
+
+                <!-- ==================== 1. 易发性评价 ==================== -->
+                <div id="mod4-susceptibility" class="bg-white rounded-2xl border border-slate-200 p-8 animate-fade-in">
+                    <h3 class="text-xl font-bold text-slate-900 border-l-4 border-emerald-500 pl-3 mb-6">易发性评价模型与权重判定</h3>
+                    
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                        <!-- 左侧：AHP与一致性检验 -->
+                        <div class="space-y-6">
+                            <p class="text-slate-700 text-sm leading-relaxed">
+                                采用层次分析法（AHP）构建客观因子判断矩阵，量化不同地质环境因素对灾害发育的控制权重。
+                            </p>
+                            
+                            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                <table class="w-full academic-table text-xs text-center">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-left bg-emerald-50/50 text-emerald-950">评价因子</th>
+                                            <th class="bg-emerald-50/50 text-emerald-950">岩土体类型</th>
+                                            <th class="bg-emerald-50/50 text-emerald-950">距矿点距离</th>
+                                            <th class="bg-emerald-50/50 text-emerald-950">距河流距离</th>
+                                            <th class="bg-emerald-50/50 text-emerald-950">剖面曲率</th>
+                                            <th class="bg-emerald-50/50 text-emerald-950">坡向</th>
+                                            <th class="bg-emerald-100 font-bold text-emerald-950">最终权重 (W)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="text-left font-semibold text-slate-900">岩土体类型</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td class="bg-emerald-50 font-bold text-emerald-800">0.416</td></tr>
+                                        <tr><td class="text-left font-semibold text-slate-900">距矿点距离</td><td>1/2</td><td>1</td><td>2</td><td>3</td><td>4</td><td class="bg-emerald-50 font-bold text-emerald-800">0.262</td></tr>
+                                        <tr><td class="text-left font-semibold text-slate-900">距河流距离</td><td>1/3</td><td>1/2</td><td>1</td><td>2</td><td>3</td><td class="bg-emerald-50 font-bold text-emerald-800">0.161</td></tr>
+                                        <tr><td class="text-left font-semibold text-slate-900">剖面曲率</td><td>1/4</td><td>1/3</td><td>1/2</td><td>1</td><td>2</td><td class="bg-emerald-50 font-bold text-emerald-800">0.098</td></tr>
+                                        <tr><td class="text-left font-semibold text-slate-900">坡向</td><td>1/5</td><td>1/4</td><td>1/3</td><td>1/2</td><td>1</td><td class="bg-emerald-50 font-bold text-emerald-800">0.063</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- 一致性检验卡片 -->
+                            <div class="bg-emerald-50/30 border border-emerald-100 p-4 rounded-lg flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold text-emerald-900 text-sm mb-1">AHP 一致性检验结果</div>
+                                    <div class="text-xs text-slate-600 font-mono">Max Eigenvalue = 5.3356 , C.I = 0.0839</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-bold text-emerald-800">C.R = 0.0749</div>
+                                    <div class="text-xs font-bold text-emerald-600 mt-1">C.R &lt; 0.10 (检验合格)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧：信息量模型 -->
+                        <div class="space-y-6">
+                            <p class="text-slate-700 text-sm leading-relaxed">
+                                基于统计学原理的信息量模型（Information Value Model），用于计算各评价因子特定状态下对地质灾害发生的“信息贡献度”。
+                            </p>
+                            
+                            <!-- 公式卡片 -->
+                            <div class="bg-white border-2 border-emerald-100 p-6 rounded-lg text-center shadow-sm">
+                                <div class="text-xs font-extrabold text-emerald-600 mb-4 tracking-widest uppercase">信息量测算公式</div>
+                                <div class="text-2xl font-mono text-emerald-800 font-bold tracking-wider py-4 bg-emerald-50/40 rounded border border-emerald-100">
+                                    I = ln[ (N<sub>j</sub> / N) / (S<sub>j</sub> / S) ]
+                                </div>
+                                
+                                <div class="mt-6 text-left grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600 font-mono bg-emerald-50/10 p-4 rounded border border-emerald-50/50">
+                                    <div><strong class="text-emerald-900">I</strong> : 某因子状态产生的信息量</div>
+                                    <div><strong class="text-emerald-900">N<sub>j</sub></strong> : 分布在特定因子区间内的灾害点数</div>
+                                    <div><strong class="text-emerald-900">N</strong> : 研究区内存在的灾害点总数</div>
+                                    <div><strong class="text-emerald-900">S<sub>j</sub></strong> : 特定因子区间所占的总面积或像元数</div>
+                                    <div class="md:col-span-2"><strong class="text-emerald-900">S</strong> : 研究区的总面积或总像元数</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统一排版并限宽的易发性结果图 -->
+                    <div class="mt-8 flex flex-col items-center border-t border-slate-100 pt-8">
+                        <div class="bg-slate-50 p-4 border border-slate-200 rounded-xl shadow-inner max-w-xl md:max-w-2xl w-full">
+                            <img src="images/susceptibility-map.png" alt="易发性评价结果图" class="w-full h-auto rounded-lg border border-slate-200 shadow-md object-contain" style="max-height: 400px;" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=易发性评价结果图';">
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3 font-semibold tracking-wider">调兵山市地质灾害易发性评价分区图</p>
+                    </div>
+                </div>
+
+                <!-- ==================== 2. 危险性评价 ==================== -->
+                <div id="mod4-hazard" class="hidden bg-white rounded-2xl border border-slate-200 p-8 animate-fade-in">
+                    <h3 class="text-xl font-bold text-slate-900 border-l-4 border-amber-500 pl-3 mb-6">危险性评价：动静因子耦合测算</h3>
+                    
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                        <!-- 左侧说明 -->
+                        <div class="space-y-6 flex flex-col justify-center">
+                            <p class="text-slate-700 text-sm leading-relaxed">
+                                危险性评价在易发性（静态本底）的基础上，叠加动态诱发因子（降水动力），反映特定时间尺度下灾害发生的概率与破坏能量。
+                            </p>
+                            
+                            <div class="bg-amber-50/30 border border-amber-100 p-5 rounded-xl shadow-sm space-y-3">
+                                <h4 class="font-bold text-amber-900 text-sm">耦合因子解析：</h4>
+                                <div class="space-y-2">
+                                    <div class="bg-white p-3 border border-slate-200 rounded text-xs text-slate-700">
+                                        <span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold mr-2">静态本底因素 (80%)</span>
+                                        地质抗剪强度、地形势能等内部物理机制主导了坡体的固有失稳敏感性。
+                                    </div>
+                                    <div class="bg-white p-3 border border-slate-200 rounded text-xs text-slate-700">
+                                        <span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold mr-2">动态触发因素 (20%)</span>
+                                        区域短时或年均降雨量产生孔隙水压力，作为触发斜坡破坏的外部动力源。
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧叠加模型公式 -->
+                        <div class="flex flex-col justify-center">
+                            <div class="bg-white border-2 border-amber-100 p-6 rounded-lg text-center shadow-sm">
+                                <div class="text-xs font-extrabold text-amber-600 mb-6 tracking-widest uppercase">综合危险性指数计算模型</div>
+                                
+                                <div class="text-lg sm:text-xl font-mono text-amber-900 font-bold py-5 bg-amber-50/40 border border-amber-100 rounded mb-6">
+                                    H = 0.8 × <span class="text-slate-800">加权信息量</span> + 0.2 × <span class="text-slate-800">年降雨量</span>
+                                </div>
+                                
+                                <div class="text-left text-xs text-slate-500 bg-amber-50/10 p-4 border border-amber-50/50 rounded leading-relaxed">
+                                    <strong>物理意义释义：</strong> 区域整体稳定性仍然由斜坡岩土体工程地质固有特性作为控制性基础（占80%主要权重），降雨作为直接外力剪切破坏诱发事件，作为20%的关键触发增值测算。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统一排版并限宽的危险性结果图 -->
+                    <div class="mt-8 flex flex-col items-center border-t border-slate-100 pt-8">
+                        <div class="bg-slate-50 p-4 border border-slate-200 rounded-xl shadow-inner max-w-xl md:max-w-2xl w-full">
+                            <img src="images/hazard-map.png" alt="危险性评价结果图" class="w-full h-auto rounded-lg border border-slate-200 shadow-md object-contain" style="max-height: 400px;" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=危险性评价结果图';">
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3 font-semibold tracking-wider">调兵山市地质灾害危险性评价分区图</p>
+                    </div>
+                </div>
+
+                <!-- ==================== 3. 易损性评价 ==================== -->
+                <div id="mod4-vulnerability" class="hidden bg-white rounded-2xl border border-slate-200 p-8 animate-fade-in">
+                    <h3 class="text-xl font-bold text-slate-900 border-l-4 border-indigo-500 pl-3 mb-6">易损性评价体系与承灾体赋值</h3>
+                    
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                        <!-- 左侧：承灾体易损性赋值表 -->
+                        <div>
+                            <div class="text-sm font-bold text-indigo-950 mb-4">承灾体易损性赋值建议标准</div>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                <table class="w-full academic-table text-xs">
+                                    <thead>
+                                        <tr>
+                                            <th width="20%" class="bg-indigo-50/50 text-indigo-950">承灾体类型</th>
+                                            <th class="bg-indigo-50/50 text-indigo-950">状态 / 密度层级划分</th>
+                                            <th width="20%" class="text-center bg-indigo-50/50 text-indigo-950">赋值得分</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- 人员 -->
+                                        <tr><td rowspan="3" class="font-semibold text-slate-900 bg-slate-50">受威胁人口<br>(人/km²)</td><td>极高密度分布区 (人口高度集中)</td><td class="text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">1.0</td></tr>
+                                        <tr><td>中等密度分布区 (乡镇聚落)</td><td class="text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">0.5</td></tr>
+                                        <tr><td>低密度分布区 (零星散户/无人区)</td><td class="text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">0.1</td></tr>
+                                        
+                                        <!-- 交通 -->
+                                        <tr><td rowspan="4" class="font-semibold text-slate-900 bg-slate-50 border-t">交通设施<br>(道路等级)</td><td class="border-t">高速公路、国道 (干线大动脉)</td><td class="border-t text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">1.0</td></tr>
+                                        <tr><td>省道 (重要连接线)</td><td class="text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">0.8</td></tr>
+                                        <tr><td>县道、乡道</td><td class="text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">0.5</td></tr>
+                                        <tr><td>村道、机耕路 (末端道路)</td><td class="text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">0.2</td></tr>
+
+                                        <!-- 建筑 -->
+                                        <tr><td rowspan="3" class="font-semibold text-slate-900 bg-slate-50 border-t">建筑物设施<br>(聚集度)</td><td class="border-t">主城区高密度建筑群、重要厂矿</td><td class="border-t text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">1.0</td></tr>
+                                        <tr><td>乡镇一般密度建筑群</td><td class="text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">0.5</td></tr>
+                                        <tr><td>零散建筑、临时棚屋</td><td class="text-center font-mono font-bold text-indigo-800 bg-indigo-50/10">0.2</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 右侧：线性叠加公式 -->
+                        <div class="flex flex-col justify-center">
+                            <p class="text-slate-700 text-sm leading-relaxed mb-6">
+                                易损性（Vulnerability）表征的是潜在承灾体（人、财产、基础设施）遭受一定强度地质灾害时可能发生的损失程度。采用重分类栅格计算进行线性叠加。
+                            </p>
+                            
+                            <div class="bg-white border-2 border-indigo-100 p-6 rounded-lg text-center shadow-sm">
+                                <div class="text-xs font-extrabold text-indigo-600 mb-6 tracking-widest uppercase">综合易损性叠加模型</div>
+                                
+                                <div class="text-lg sm:text-xl font-mono text-indigo-900 font-bold py-5 bg-indigo-50/40 border border-indigo-100 rounded mb-6">
+                                    V = 0.60×<span class="text-indigo-950 font-bold">人员</span> + 0.25×<span class="text-indigo-950 font-bold">建筑</span> + 0.15×<span class="text-indigo-950 font-bold">道路</span>
+                                </div>
+                                
+                                <div class="text-left text-xs text-slate-500 bg-indigo-50/10 p-4 border border-indigo-50/55 rounded">
+                                    <strong>权重释义：</strong> 评估坚持“生命至上”原则，赋予人员伤亡最高的权重系数 (0.60)；其次为直接财产代表的建筑结构 (0.25)；最后为可修复的道路交通生命线 (0.15)。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统一排版并限宽的易损性结果图 -->
+                    <div class="mt-8 flex flex-col items-center border-t border-slate-100 pt-8">
+                        <div class="bg-slate-50 p-4 border border-slate-200 rounded-xl shadow-inner max-w-xl md:max-w-2xl w-full">
+                            <img src="images/vulnerability-map.png" alt="易损性评价结果图" class="w-full h-auto rounded-lg border border-slate-200 shadow-md object-contain" style="max-height: 400px;" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=易损性评价结果图';">
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3 font-semibold tracking-wider">调兵山市地质灾害易损性评价分区图</p>
+                    </div>
+                </div>
+
+                <!-- ==================== 4. 风险性评价 ==================== -->
+                <div id="mod4-risk" class="hidden bg-white rounded-2xl border border-slate-200 p-8 animate-fade-in">
+                    <h3 class="text-xl font-bold text-slate-900 border-l-4 border-rose-500 pl-3 mb-6">风险性评价与管控决策矩阵</h3>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        
+                        <!-- 左侧：UNDHA 公式与提示 -->
+                        <div class="lg:col-span-4 space-y-6">
+                            <div class="bg-rose-50/40 border border-rose-100 p-6 rounded-xl text-center shadow-sm">
+                                <div class="text-xs font-bold text-rose-500 mb-2 uppercase tracking-widest">联合国人道主义事务部 (UNDHA)</div>
+                                <div class="text-sm font-bold text-rose-950 mb-4">地质灾害风险测算基本方程</div>
+                                <div class="text-3xl font-mono text-rose-900 font-extrabold py-4 bg-white border-2 border-rose-300 rounded shadow-inner">
+                                    R = H × V
+                                </div>
+                                <div class="mt-4 text-left text-xs text-rose-800 space-y-2 font-mono leading-relaxed">
+                                    <div><strong>R</strong> (Risk): 区域面临的综合风险值</div>
+                                    <div><strong>H</strong> (Hazard): 危险性计算评价图层</div>
+                                    <div><strong>V</strong> (Vulnerability): 易损性评价图层</div>
+                                </div>
+                            </div>
+                            <div class="text-sm text-slate-600 p-4 border border-slate-200 rounded-lg bg-white leading-relaxed">
+                                <strong>交互提示：</strong> 右侧为风险评估四阶乘积矩阵。请点击矩阵网格中的交互单元，查看系统针对不同风险耦合层级自动生成的防灾减灾管控策略。
+                            </div>
+                        </div>
+
+                        <!-- 右侧：交互式风险矩阵 (完美高饱和度防灾配色) -->
+                        <div class="lg:col-span-8 flex flex-col items-center w-full">
+                            
+                            <div class="relative w-full max-w-lg mb-6">
+                                <!-- Y轴标签 -->
+                                <div class="absolute -left-12 top-1/2 transform -translate-y-1/2 -rotate-90 text-sm font-bold text-slate-500 tracking-widest">危险性层级 (H)</div>
+                                <!-- X轴标签 -->
+                                <div class="text-center text-sm font-bold text-slate-500 tracking-widest mb-2">易损性层级 (V)</div>
+
+                                <!-- 矩阵网格 -->
+                                <div class="grid grid-cols-5 gap-1.5 text-center text-xs sm:text-sm">
+                                    <!-- 表头 X -->
+                                    <div class="bg-transparent"></div>
+                                    <div class="font-bold border-b-2 border-slate-300 pb-2 text-slate-700 flex items-end justify-center">低</div>
+                                    <div class="font-bold border-b-2 border-slate-300 pb-2 text-slate-700 flex items-end justify-center">中</div>
+                                    <div class="font-bold border-b-2 border-slate-300 pb-2 text-slate-700 flex items-end justify-center">高</div>
+                                    <div class="font-bold border-b-2 border-slate-300 pb-2 text-slate-700 flex items-end justify-center">极高</div>
+
+                                    <!-- 第 4 行: 极高危险性 (高对比度警戒防灾色) -->
+                                    <div class="font-bold border-r-2 border-slate-300 pr-2 text-slate-700 flex items-center justify-end">极高</div>
+                                    <div onclick="showRiskStrategy('high')" class="bg-orange-100 text-orange-800 border border-orange-200 p-4 cursor-pointer hover:bg-orange-200 transition-all font-bold rounded-md shadow-sm">高风险</div>
+                                    <div onclick="showRiskStrategy('high')" class="bg-orange-100 text-orange-800 border border-orange-200 p-4 cursor-pointer hover:bg-orange-200 transition-all font-bold rounded-md shadow-sm">高风险</div>
+                                    <div onclick="showRiskStrategy('vhigh')" class="bg-rose-600 text-white border border-rose-700 p-4 cursor-pointer hover:bg-rose-700 transition-all font-extrabold rounded-md shadow-md animate-pulse">极高风险</div>
+                                    <div onclick="showRiskStrategy('vhigh')" class="bg-rose-600 text-white border border-rose-700 p-4 cursor-pointer hover:bg-rose-700 transition-all font-extrabold rounded-md shadow-md animate-pulse">极高风险</div>
+
+                                    <!-- 第 3 行: 高危险性 -->
+                                    <div class="font-bold border-r-2 border-slate-300 pr-2 text-slate-700 flex items-center justify-end">高</div>
+                                    <div onclick="showRiskStrategy('med')" class="bg-amber-100 text-amber-800 border border-amber-200 p-4 cursor-pointer hover:bg-amber-200 transition-all font-bold rounded-md shadow-sm">中风险</div>
+                                    <div onclick="showRiskStrategy('high')" class="bg-orange-100 text-orange-800 border border-orange-200 p-4 cursor-pointer hover:bg-orange-200 transition-all font-bold rounded-md shadow-sm">高风险</div>
+                                    <div onclick="showRiskStrategy('high')" class="bg-orange-100 text-orange-800 border border-orange-200 p-4 cursor-pointer hover:bg-orange-200 transition-all font-bold rounded-md shadow-sm">高风险</div>
+                                    <!-- 修改对齐：下面这一格极高风险调整成和第 4 行的一致，使用高饱和度深红底、白色文字和脉冲动画 -->
+                                    <div onclick="showRiskStrategy('vhigh')" class="bg-rose-600 text-white border border-rose-700 p-4 cursor-pointer hover:bg-rose-700 transition-all font-extrabold rounded-md shadow-md animate-pulse">极高风险</div>
+
+                                    <!-- 第 2 行: 中危险性 -->
+                                    <div class="font-bold border-r-2 border-slate-300 pr-2 text-slate-700 flex items-center justify-end">中</div>
+                                    <div onclick="showRiskStrategy('low')" class="bg-emerald-50 text-emerald-800 border border-emerald-100 p-4 cursor-pointer hover:bg-emerald-100 transition-all font-bold rounded-md shadow-sm">低风险</div>
+                                    <div onclick="showRiskStrategy('med')" class="bg-amber-100 text-amber-800 border border-amber-200 p-4 cursor-pointer hover:bg-amber-200 transition-all font-bold rounded-md shadow-sm">中风险</div>
+                                    <div onclick="showRiskStrategy('high')" class="bg-orange-100 text-orange-800 border border-orange-200 p-4 cursor-pointer hover:bg-orange-200 transition-all font-bold rounded-md shadow-sm">高风险</div>
+                                    <div onclick="showRiskStrategy('high')" class="bg-orange-100 text-orange-800 border border-orange-200 p-4 cursor-pointer hover:bg-orange-200 transition-all font-bold rounded-md shadow-sm">高风险</div>
+
+                                    <!-- 第 1 行: 低危险性 -->
+                                    <div class="font-bold border-r-2 border-slate-300 pr-2 text-slate-700 flex items-center justify-end">低</div>
+                                    <div onclick="showRiskStrategy('low')" class="bg-emerald-50 text-emerald-800 border border-emerald-100 p-4 cursor-pointer hover:bg-emerald-100 transition-all font-bold rounded-md shadow-sm">低风险</div>
+                                    <div onclick="showRiskStrategy('low')" class="bg-emerald-50 text-emerald-800 border border-emerald-100 p-4 cursor-pointer hover:bg-emerald-100 transition-all font-bold rounded-md shadow-sm">低风险</div>
+                                    <div onclick="showRiskStrategy('med')" class="bg-amber-100 text-amber-800 border border-amber-200 p-4 cursor-pointer hover:bg-amber-200 transition-all font-bold rounded-md shadow-sm">中风险</div>
+                                    <div onclick="showRiskStrategy('med')" class="bg-amber-100 text-amber-800 border border-amber-200 p-4 cursor-pointer hover:bg-amber-200 transition-all font-bold rounded-md shadow-sm">中风险</div>
+                                </div>
+                            </div>
+
+                            <!-- 动态对策展示框 (厚实边框科技感) -->
+                            <div id="risk-strategy-box" class="w-full bg-slate-900 text-white rounded-xl p-5 shadow-lg min-h-[120px] transition-all border border-slate-800">
+                                <div class="text-slate-400 font-bold text-center mt-6 tracking-widest">请在上方风险矩阵中点击任意单元格以显示对应防灾管控对策</div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- 统一排版并限宽的风险性结果图 -->
+                    <div class="mt-8 flex flex-col items-center border-t border-slate-100 pt-8">
+                        <div class="bg-slate-50 p-4 border border-slate-200 rounded-xl shadow-inner max-w-xl md:max-w-2xl w-full">
+                            <img src="images/risk-map.png" alt="风险性评价结果图" class="w-full h-auto rounded-lg border border-slate-200 shadow-md object-contain" style="max-height: 400px;" onerror="this.onerror=null; this.src='https://placehold.co/600x480/f8fafc/64748b?text=风险性评价结果图';">
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3 font-semibold tracking-wider">调兵山市地质灾害风险性评价分区图</p>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 交互逻辑核心 -->
+    <script>
+        // ==========================================
+        // 核心交互逻辑 (左侧大菜单) - 同步更新激活色
+        // ==========================================
+        function switchModule(moduleId) {
+            // 定义每个模块的科技高亮色和图标底色
+            const themeColors = {
+                1: { ring: "ring-amber-500/20", iconBg: "bg-amber-50 border-amber-200 text-amber-700", text: "text-amber-800" },
+                2: { ring: "ring-sky-500/20", iconBg: "bg-sky-50 border-sky-200 text-sky-700", text: "text-sky-800" },
+                3: { ring: "ring-emerald-500/20", iconBg: "bg-emerald-50 border-emerald-200 text-emerald-700", text: "text-emerald-800" },
+                4: { ring: "ring-indigo-500/20", iconBg: "bg-indigo-50 border-indigo-200 text-indigo-700", text: "text-indigo-800" }
+            };
+
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`module-container-${i}`).classList.add('hidden');
+                const btn = document.getElementById(`mod-btn-${i}`);
+                btn.className = "w-full text-left p-4 rounded-xl transition-all duration-200 flex items-start gap-3 border border-transparent hover:bg-white hover:border-slate-300 hover:shadow-sm text-slate-600 hover:text-slate-900";
+                const iconContainer = btn.querySelector('.icon-container');
+                if (iconContainer) {
+                    iconContainer.className = "icon-container p-2 bg-transparent rounded-lg mt-0.5 text-slate-400";
+                }
+                const subText = btn.querySelector('div > div:nth-child(2)');
+                if (subText) {
+                    subText.className = "text-sm opacity-80 mt-1";
+                }
+            }
+
+            document.getElementById(`module-container-${moduleId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`mod-btn-${moduleId}`);
+            const theme = themeColors[moduleId];
+            
+            activeBtn.className = `w-full text-left p-4 rounded-xl transition-all duration-200 flex items-start gap-3 bg-white border border-slate-300 text-slate-900 shadow-sm ring-2 ${theme.ring}`;
+            const activeIconContainer = activeBtn.querySelector('.icon-container');
+            if (activeIconContainer) {
+                activeIconContainer.className = `icon-container p-2 rounded-lg mt-0.5 ${theme.iconBg}`;
+            }
+            const activeSubText = activeBtn.querySelector('div > div:nth-child(2)');
+            if (activeSubText) {
+                activeSubText.className = `text-sm font-medium mt-1 ${theme.text}`;
+            }
+        }
+
+        // ==========================================
+        // 模块一：交互逻辑 (滑坡/崩塌/泥石流色彩联动)
+        // ==========================================
+        function switchHazard(hazardType) {
+            const hThemes = {
+                'landslide': { active: 'bg-white border-slate-300 text-amber-700 shadow-sm ring-1 ring-amber-500/10' },
+                'collapse': { active: 'bg-white border-slate-300 text-rose-700 shadow-sm ring-1 ring-rose-500/10' },
+                'debris': { active: 'bg-white border-slate-300 text-teal-700 shadow-sm ring-1 ring-teal-500/10' }
+            };
+
+            ['landslide', 'collapse', 'debris'].forEach(h => {
+                document.getElementById(`hazard-${h}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-hazard-${h}`);
+                btn.className = "px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all";
+            });
+            
+            document.getElementById(`hazard-${hazardType}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-hazard-${hazardType}`);
+            activeBtn.className = `px-6 py-2.5 text-center text-sm font-bold rounded-lg transition-all ${hThemes[hazardType].active}`;
+            
+            if(hazardType === 'landslide') switchDeepTab('landslide', 'def');
+            if(hazardType === 'collapse') switchDeepTab('collapse', 'def');
+            if(hazardType === 'debris') switchDeepTab('debris', 'def');
+        }
+
+        function switchDeepTab(hazardType, tabId) {
+            const container = document.getElementById(`hazard-${hazardType}`);
+            const panes = container.querySelectorAll('.deep-pane');
+            panes.forEach(p => p.classList.add('hidden'));
+            
+            const btns = container.querySelectorAll('.deep-tab-btn');
+            
+            // 为不同灾种深度Tab自定义专属科技激活下划线
+            const activeColors = {
+                'landslide': { border: 'border-amber-600', text: 'text-amber-900' },
+                'collapse': { border: 'border-rose-600', text: 'text-rose-900' },
+                'debris': { border: 'border-teal-600', text: 'text-teal-900' }
+            };
+
+            btns.forEach(b => {
+                b.classList.remove('text-slate-900', 'border-slate-900', 'bg-white', 'text-amber-900', 'border-amber-600', 'text-rose-900', 'border-rose-600', 'text-teal-900', 'border-teal-600');
+                b.classList.add('text-slate-500', 'border-transparent', 'hover:text-slate-700', 'hover:border-slate-300');
+            });
+
+            container.querySelector(`#deep-pane-${hazardType}-${tabId}`).classList.remove('hidden');
+            const activeBtn = container.querySelector(`#deep-tab-${hazardType}-${tabId}`);
+            activeBtn.classList.remove('text-slate-500', 'border-transparent', 'hover:text-slate-700', 'hover:border-slate-300');
+            
+            const theme = activeColors[hazardType];
+            activeBtn.classList.add(theme.text, theme.border, 'bg-white');
+        }
+
+        // ==========================================
+        // 模块二：交互逻辑
+        // ==========================================
+        function switchMod2Tab(tabType) {
+            ['data', 'preprocess', 'slope'].forEach(t => {
+                document.getElementById(`mod2-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-mod2-${t}`);
+                btn.className = "px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all";
+            });
+            
+            document.getElementById(`mod2-${tabType}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-mod2-${tabType}`);
+            activeBtn.className = "px-6 py-2.5 text-center text-sm font-bold rounded-lg bg-white border border-slate-300 text-sky-700 transition-all shadow-sm ring-1 ring-sky-500/10";
+            
+            if(tabType === 'data') switchDeepMod2('data', 'map');
+            if(tabType === 'preprocess') switchDeepMod2('preprocess', 'flow');
+            if(tabType === 'slope') switchDeepMod2('slope', 'theory');
+        }
+
+        function switchDeepMod2(tabCategory, subTabId) {
+            const container = document.getElementById(`mod2-${tabCategory}`);
+            const panes = container.querySelectorAll('.deep-pane-mod2');
+            panes.forEach(p => p.classList.add('hidden'));
+            
+            const btns = container.querySelectorAll('.deep-tab-btn');
+            btns.forEach(b => {
+                b.classList.remove('text-sky-900', 'border-sky-600', 'bg-white', 'text-slate-900', 'border-slate-900');
+                b.classList.add('text-slate-500', 'border-transparent', 'hover:text-slate-700', 'hover:border-slate-300');
+            });
+
+            container.querySelector(`#deep-pane-mod2-${tabCategory}-${subTabId}`).classList.remove('hidden');
+            const activeBtn = container.querySelector(`#deep-tab-mod2-${tabCategory}-${subTabId}`);
+            activeBtn.classList.remove('text-slate-500', 'border-transparent', 'hover:text-slate-700', 'hover:border-slate-300');
+            activeBtn.classList.add('text-sky-900', 'border-sky-600', 'bg-white');
+        }
+
+        // ==========================================
+        // 模块三：交互逻辑
+        // ==========================================
+        function switchMod3Layer(layerId) {
+            // 定义层级特有科技美色
+            const layerThemes = {
+                'lithology': 'text-amber-900 border-amber-600',
+                'soil': 'text-emerald-900 border-emerald-600',
+                'faults': 'text-rose-900 border-rose-600',
+                'rainfall': 'text-sky-900 border-sky-600'
+            };
+
+            const panes = document.querySelectorAll('.mod3-layer-pane');
+            panes.forEach(pane => pane.classList.add('hidden'));
+            
+            const btns = document.querySelectorAll('.mod3-layer-btn');
+            btns.forEach(btn => {
+                btn.className = "mod3-layer-btn px-5 py-2.5 text-sm font-bold border-b-2 text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300 transition-all rounded-t-lg";
+            });
+
+            document.getElementById(`layer-pane-${layerId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`layer-btn-${layerId}`);
+            activeBtn.className = `mod3-layer-btn px-5 py-2.5 text-sm font-bold border-b-2 ${layerThemes[layerId]} bg-white transition-all rounded-t-lg`;
+        }
+
+        // ==========================================
+        // 模块四：交互逻辑 (四大评价高阶美学配色切换)
+        // ==========================================
+        function switchMod4Tab(tabType) {
+            // 汉字主文本（按钮整体）的激活样式，搭配 ring 环和文字颜色
+            // 修复：将 'hazard'（危险性评价）下无效的非标准 'text-amber-850' 修正为合法的 Tailwind 'text-amber-800'
+            const mod4Themes = {
+                'susceptibility': 'text-emerald-800 ring-emerald-500/10',
+                'hazard': 'text-amber-800 ring-amber-500/10', 
+                'vulnerability': 'text-indigo-800 ring-indigo-500/10',
+                'risk': 'text-rose-800 ring-rose-500/10'
+            };
+
+            // 对应按钮内英文 div 的激活高亮颜色
+            const subThemes = {
+                'susceptibility': 'text-emerald-600',
+                'hazard': 'text-amber-600',
+                'vulnerability': 'text-indigo-600',
+                'risk': 'text-rose-600'
+            };
+
+            ['susceptibility', 'hazard', 'vulnerability', 'risk'].forEach(t => {
+                // 1. 隐藏非当前的内容面板
+                document.getElementById(`mod4-${t}`).classList.add('hidden');
+                
+                // 2. 恢复按钮默认样式（去除高亮，采用普通浅灰色文本与边框）
+                const btn = document.getElementById(`btn-mod4-${t}`);
+                btn.className = "px-6 py-2.5 text-center text-sm font-bold rounded-lg text-slate-600 hover:bg-white hover:border-slate-300 hover:shadow-sm border border-transparent transition-all";
+                
+                // 3. 恢复按钮下的英文为标准的深灰色 text-slate-500，停止亮色
+                const subDiv = btn.querySelector('div');
+                if (subDiv) {
+                    subDiv.className = "text-[10px] font-mono font-bold text-slate-500 mt-0.5";
+                }
+            });
+            
+            // 4. 显示选中的面板内容
+            document.getElementById(`mod4-${tabType}`).classList.remove('hidden');
+            
+            // 5. 激活对应按钮的全新高亮样式
+            const activeBtn = document.getElementById(`btn-mod4-${tabType}`);
+            activeBtn.className = `px-6 py-2.5 text-center text-sm font-bold rounded-lg bg-white border border-slate-300 ${mod4Themes[tabType]} transition-all shadow-sm ring-1`;
+            
+            // 6. 同步让对应按钮内的英文 div 也亮起专属色彩
+            const activeSubDiv = activeBtn.querySelector('div');
+            if (activeSubDiv) {
+                activeSubDiv.className = `text-[10px] font-mono font-bold ${subThemes[tabType]} mt-0.5`;
+            }
+        }
+
+        function showRiskStrategy(level) {
+            const box = document.getElementById('risk-strategy-box');
+            let content = '';
+            
+            if(level === 'low') {
+                content = `
+                    <div class="text-emerald-400 font-bold text-sm mb-2 uppercase border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>【低风险层级管控对策】
+                    </div>
+                    <div class="text-sm text-slate-200 leading-relaxed font-medium">保持常规日常群测群防巡查，加强地质灾害基础知识科普与自救互救宣传。严格控制该区域内新增的不合理高切坡人类工程活动，避免打破当前边坡稳定平衡状态。</div>
+                `;
+            } else if(level === 'med') {
+                content = `
+                    <div class="text-amber-400 font-bold text-sm mb-2 uppercase border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>【中等风险层级管控对策】
+                    </div>
+                    <div class="text-sm text-slate-200 leading-relaxed font-medium">设立网格化定期变形监测点，尤其在季风雨季、冻融交替等关键触发期，必须显著增加人工排查频次。严格限制大开大挖的高危工程建设，要求新建项目必须配套地灾专项评估与防御治理设施。</div>
+                `;
+            } else if(level === 'high') {
+                content = `
+                    <div class="text-orange-400 font-bold text-sm mb-2 uppercase border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>【高风险层级管控对策】
+                    </div>
+                    <div class="text-sm text-slate-100 leading-relaxed font-bold">部署高精度全天候自动化位移、声纳、雨量监测设备进行实时动态预警，科学划定地质灾害影响警戒与隔离保护区域。必须提前制定详尽的受威胁人口转移疏散路线预案，储备充足应急抢险物资。</div>
+                `;
+            } else if(level === 'vhigh') {
+                content = `
+                    <div class="text-rose-400 font-extrabold text-sm mb-2 uppercase border-b-2 border-rose-500/50 pb-2 tracking-widest flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>【极高风险层级管控对策 (红色警戒)】
+                    </div>
+                    <div class="text-sm text-rose-100 leading-relaxed font-bold bg-rose-950/20 p-2.5 rounded border border-rose-900/40">
+                        立即启动并实施强制性的“避险搬迁工程”与受地灾直接威胁人口的整体避让撤离！同步部署针对性的重大物理工程治理（如抗滑桩支护、深锚索固结、排导流槽），在工程彻底完工并通过稳定性论证前，严禁任何生产生活活动！
+                    </div>
+                `;
+            }
+            
+            box.innerHTML = content;
+            box.classList.remove('animate-fade-in');
+            void box.offsetWidth; // 触发重绘以再次渲染动画
+            box.classList.add('animate-fade-in');
+        }
+    </script>
+</body>
+</html>
